@@ -2,7 +2,7 @@
     "format_version": 1,
     "generated_by": {
         "generator": "conformance/php/generate.php",
-        "php": "8.5.12",
+        "php": "8.4.27",
         "packages": {
             "composer/ca-bundle": "1.6.2",
             "embed/embed": "v4.8.1",
