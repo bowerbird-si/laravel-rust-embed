@@ -34,7 +34,7 @@ count = 139
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-15
 
 # ---------------------------------------------------------------------------
@@ -44,44 +44,76 @@ verified = 2026-12-15
 [[ability]]
 id = "embed.get"
 upstream = "Embed::get($url) normalizes URI, fetches, extracts metadata, and follows one meta-refresh hop when oEmbed is empty"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+  "conformance/fixtures/extraction-core.json#extract-meta-refresh-follows-one-hop",
+]
 
 [[ability]]
 id = "embed.get_multi"
 upstream = "Embed::getMulti(...$urls) fetches and extracts multiple URLs"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-multi-urls",
+]
 
 [[ability]]
 id = "embed.settings"
 upstream = "Embed::setSettings($settings) / Extractor::getSetting($key) configures oEmbed, Mastodon, Twitch and provider tokens"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::oembed_and_jsonld_match_php_fixtures",
+  "conformance/fixtures/oembed-and-jsonld.json#oembed-json-discovery-with-query-params",
+  "conformance/fixtures/extraction-core.json#extract-mastodon-iframe-enabled",
+]
 
 [[ability]]
 id = "factory.custom_adapter"
 upstream = "ExtractorFactory::addAdapter(), removeAdapter(), setDefault() host-based adapter registration"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#factory-custom-adapter-and-detector",
+]
 
 [[ability]]
 id = "factory.custom_detector"
 upstream = "ExtractorFactory::addDetector() / Extractor::addDetector() custom named detectors"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#factory-custom-adapter-and-detector",
+]
 
 [[ability]]
 id = "extractor.resolve_uri"
 upstream = "Extractor::resolveUri() / resolveUri() resolves relative and protocol-relative HTTP(S) URIs and strips fragments and jsessionid"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::functions_and_embed_code_match_php_fixtures",
+  "conformance/fixtures/functions.json#resolve-uri-relative-keeps-port",
+  "conformance/fixtures/functions.json#resolve-uri-strips-jsessionid-and-double-slash",
+]
 
 [[ability]]
 id = "embed_code.model"
 upstream = "EmbedCode holds html, width, height, computed aspect ratio, string and JSON serialization"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::functions_and_embed_code_match_php_fixtures",
+  "conformance/fixtures/functions.json#embed-code-ratio-16-9",
+  "conformance/fixtures/functions.json#embed-code-zero-width-no-division-by-zero",
+]
 
 # ---------------------------------------------------------------------------
 # Document, Metas, OEmbed and LinkedData APIs
@@ -90,38 +122,68 @@ core = true
 [[ability]]
 id = "document.html_parsing"
 upstream = "Document HTML parsing, charset detection, <br> handling, CSS/DOM selection and node removal"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#document-css-query-and-remove",
+  "conformance/fixtures/extraction-core.json#extract-iso-8859-1-charset-from-meta",
+]
 
 [[ability]]
 id = "metas.extraction"
 upstream = "Metas extracts <meta> tags by name, property, or itemprop with case-insensitive lookup"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+]
 
 [[ability]]
 id = "oembed.discovery_and_json"
 upstream = "OEmbed discovers JSON oEmbed <link rel=alternate>, merges oembed:query_parameters, and parses JSON"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::oembed_and_jsonld_match_php_fixtures",
+  "conformance/fixtures/oembed-and-jsonld.json#oembed-json-discovery-with-query-params",
+  "conformance/fixtures/oembed-and-jsonld.json#oembed-blocked-private-endpoint-ignored",
+]
 
 [[ability]]
 id = "oembed.xml_format"
 upstream = "OEmbed discovers XML oEmbed endpoints, strips DOCTYPE, unwraps CDATA, and parses XML safely"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::oembed_and_jsonld_match_php_fixtures",
+  "crates/laravel-rust-embed-core/tests/security.rs::oembed_xml_rejects_entity_expansion_and_doctype_subsets",
+  "conformance/fixtures/oembed-and-jsonld.json#oembed-xml-cdata-and-doctype-stripped",
+  "conformance/fixtures/oembed-and-jsonld.json#oembed-xml-entity-doctype-rejected",
+]
 
 [[ability]]
 id = "oembed.provider_registry"
 upstream = "OEmbed falls back to built-in oEmbed provider registry matching final then initial request URI"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::oembed_and_jsonld_match_php_fixtures",
+  "conformance/fixtures/oembed-and-jsonld.json#oembed-provider-registry-fallback",
+]
 
 [[ability]]
 id = "linked_data.jsonld"
 upstream = "LinkedData extracts application/ld+json blocks, selects mainEntityOfPage, expands bundled schema.org context only, and refuses remote contexts"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::oembed_and_jsonld_match_php_fixtures",
+  "crates/laravel-rust-embed-core/tests/security.rs::jsonld_expander_enforces_nesting_depth_limit",
+  "conformance/fixtures/oembed-and-jsonld.json#jsonld-schema-org-graph-and-main-entity",
+  "conformance/fixtures/oembed-and-jsonld.json#jsonld-remote-non-schema-context-refused",
+]
 
 # ---------------------------------------------------------------------------
 # Base detectors (19 detectors)
@@ -130,116 +192,206 @@ core = true
 [[ability]]
 id = "detector.title"
 upstream = "Detectors\\Title (oEmbed -> og/twitter/meta titles -> <head><title>)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+  "conformance/fixtures/extraction-core.json#extract-fallback-html-title-and-meta-defaults",
+]
 
 [[ability]]
 id = "detector.description"
 upstream = "Detectors\\Description (oEmbed -> og/twitter/meta descriptions -> LinkedData description)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+  "conformance/fixtures/oembed-and-jsonld.json#jsonld-schema-org-graph-and-main-entity",
+]
 
 [[ability]]
 id = "detector.url"
 upstream = "Detectors\\Url (oEmbed url -> oEmbed web_page -> response URI)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::oembed_and_jsonld_match_php_fixtures",
+  "conformance/fixtures/oembed-and-jsonld.json#oembed-json-discovery-with-query-params",
+]
 
 [[ability]]
 id = "detector.code"
 upstream = "Detectors\\Code (oEmbed html / Mastodon iframe -> oEmbed photo -> og:video -> twitter:player -> binary Content-Type)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-og-video-mp4-and-hls-ignored",
+  "conformance/fixtures/extraction-core.json#extract-og-video-hls-skipped-falls-back-to-twitter-player",
+  "conformance/fixtures/oembed-and-jsonld.json#oembed-photo-builds-img-code",
+]
 
 [[ability]]
 id = "detector.image"
 upstream = "Detectors\\Image (oEmbed image/thumbnail -> og/twitter/lp image -> link image_src -> LinkedData image.url -> image/* Content-Type)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+  "conformance/fixtures/extraction-core.json#extract-binary-image-content-type",
+]
 
 [[ability]]
 id = "detector.author_name"
 upstream = "Detectors\\AuthorName (oEmbed author_name -> article/book/twitter/dcterms/author metas)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+]
 
 [[ability]]
 id = "detector.author_url"
 upstream = "Detectors\\AuthorUrl (oEmbed author_url -> twitter:creator URL)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+]
 
 [[ability]]
 id = "detector.provider_name"
 upstream = "Detectors\\ProviderName (oEmbed provider_name -> og:site_name/publisher/app-name -> public-suffix domain fallback)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-provider-name-co-uk-suffix",
+  "conformance/fixtures/extraction-core.json#extract-fallback-html-title-and-meta-defaults",
+]
 
 [[ability]]
 id = "detector.provider_url"
 upstream = "Detectors\\ProviderUrl (oEmbed provider_url -> og:website -> URI origin)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+]
 
 [[ability]]
 id = "detector.favicon"
 upstream = "Detectors\\Favicon (shortcut icon -> icon -> /favicon.ico fallback)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+  "conformance/fixtures/extraction-core.json#extract-provider-name-co-uk-suffix",
+]
 
 [[ability]]
 id = "detector.icon"
 upstream = "Detectors\\Icon (apple-touch-icon-precomposed -> apple-touch-icon -> sized icon 144/96/48)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+  "conformance/fixtures/extraction-core.json#extract-fallback-html-title-and-meta-defaults",
+]
 
 [[ability]]
 id = "detector.feeds"
 upstream = "Detectors\\Feeds (alternate links for atom, json, rdf, rss, application/xml, text/xml)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+]
 
 [[ability]]
 id = "detector.keywords"
 upstream = "Detectors\\Keywords (comma-split, trimmed, lowercased, deduplicated tags from metas and LinkedData)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+  "conformance/fixtures/oembed-and-jsonld.json#jsonld-schema-org-graph-and-main-entity",
+]
 
 [[ability]]
 id = "detector.language"
 upstream = "Detectors\\Language (<html lang/xml:lang> -> metas -> http-equiv content-language -> LinkedData inLanguage)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+  "conformance/fixtures/extraction-core.json#extract-cms-host-and-generator-variants",
+]
 
 [[ability]]
 id = "detector.languages"
 upstream = "Detectors\\Languages (<link hreflang href> map resolved to absolute URIs)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+]
 
 [[ability]]
 id = "detector.license"
 upstream = "Detectors\\License (oEmbed license_url -> meta copyright)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-opengraph-and-twitter-cards",
+  "conformance/fixtures/oembed-and-jsonld.json#oembed-json-discovery-with-query-params",
+]
 
 [[ability]]
 id = "detector.cms"
 upstream = "Detectors\\Cms (blogspot/wordpress host and meta generator detection)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-cms-host-and-generator-variants",
+  "conformance/fixtures/extraction-core.json#extract-cms-mediawiki-and-unix-timestamp",
+]
 
 [[ability]]
 id = "detector.published_time"
 upstream = "Detectors\\PublishedTime (oEmbed pubdate -> primary metas -> LinkedData -> /YYYY/MM/DD/ path -> secondary metas)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-fallback-html-title-and-meta-defaults",
+  "conformance/fixtures/extraction-core.json#extract-cms-mediawiki-and-unix-timestamp",
+]
 
 [[ability]]
 id = "detector.redirect"
 upstream = "Detectors\\Redirect (<meta http-equiv=refresh> URL extraction)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
+  "conformance/fixtures/extraction-core.json#extract-meta-refresh-follows-one-hop",
+  "conformance/fixtures/extraction-core.json#extract-meta-refresh-blocked-target-keeps-original",
+]
 
 # ---------------------------------------------------------------------------
 # HTTP client, SSRF policy and helpers
@@ -248,32 +400,63 @@ core = false
 [[ability]]
 id = "http.ip_classifier"
 upstream = "Http\\IpClassifier (public vs non-public IPv4/IPv6 ranges, embedded IPv4, inet_aton spellings, zoned IPv6)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::url_policy_and_ip_classifier_match_php_fixtures",
+  "crates/laravel-rust-embed-core/tests/security.rs::zoned_ipv6_is_blocked_without_dns",
+  "conformance/fixtures/url-policy.json#ip-v6-mapped-loopback",
+  "conformance/fixtures/url-policy.json#ip-aton-decimal-loopback",
+]
 
 [[ability]]
 id = "http.url_policy"
 upstream = "Http\\UrlPolicy (scheme/host/port/IP checks, allowPrivateNetworks, withAllowedHosts, withAllowedPorts, IDN/punycode, custom resolver)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::url_policy_and_ip_classifier_match_php_fixtures",
+  "crates/laravel-rust-embed-core/tests/security.rs::blocked_error_message_never_leaks_resolved_ip",
+  "conformance/fixtures/url-policy.json#policy-blocks-mixed-public-and-private-dns",
+  "conformance/fixtures/url-policy.json#policy-allowed-hosts-idn-punycode",
+]
 
 [[ability]]
 id = "http.ssrf_redirect_and_pinning"
 upstream = "Http\\CurlDispatcher (IP pinning against DNS rebinding, per-hop redirect validation, max_redirs, cross-origin credential stripping, timeout/size/binary caps)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::http_transport_matches_php_fixtures",
+  "crates/laravel-rust-embed-core/tests/security.rs::dns_rebinding_resolver_is_only_called_once_per_hop",
+  "crates/laravel-rust-embed-core/tests/security.rs::redirect_hop_to_private_ip_is_blocked",
+  "crates/laravel-rust-embed-core/tests/security.rs::response_body_is_capped_at_max_response_bytes",
+  "crates/laravel-rust-embed-core/tests/security.rs::slow_server_hits_timeout_cap",
+  "conformance/fixtures/http-transport.json#transport-strips-credentials-cross-origin",
+  "conformance/fixtures/http-transport.json#transport-enforces-max-redirs",
+]
 
 [[ability]]
 id = "http.default_headers_and_referer"
 upstream = "Http\\Crawler (default User-Agent/Cache-Control, custom default headers, Referer handling, Content-Location effective URI)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::http_transport_matches_php_fixtures",
+  "conformance/fixtures/http-transport.json#transport-follows-redirect-chain-and-tracks-final-url",
+  "conformance/fixtures/http-transport.json#transport-preserves-explicit-referer-across-redirect",
+]
 
 [[ability]]
 id = "helpers.clean_and_html"
 upstream = "Embed\\clean() and Embed\\html() text normalization and HTML tag rendering"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::functions_and_embed_code_match_php_fixtures",
+  "conformance/fixtures/functions.json#clean-keeps-less-than-before-digit-space-eq",
+  "conformance/fixtures/functions.json#html-img-self-closing",
+]
 
 # ---------------------------------------------------------------------------
 # Provider adapters (24 adapters)
@@ -282,143 +465,248 @@ core = false
 [[ability]]
 id = "adapter.youtube"
 upstream = "Adapters\\Youtube (timestamp start/t/end injection, maxresdefault thumbnail upgrade, channel Atom feed)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-youtube-timestamps-and-maxres",
+  "conformance/fixtures/adapters.json#adapter-youtube-channel-feed",
+]
 
 [[ability]]
 id = "adapter.vimeo"
 upstream = "Adapters\\Vimeo (i.vimeocdn.com full-size thumbnail rewrite)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-vimeo-fullsize-thumbnail",
+]
 
 [[ability]]
 id = "adapter.twitter"
 upstream = "Adapters\\Twitter (twitter.com/x.com status oEmbed, redirect-wall title fallback, Twitter API v2 with scoped token)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "crates/laravel-rust-embed-core/tests/security.rs::twitter_token_is_scoped_and_never_leaks_to_other_origins",
+  "conformance/fixtures/adapters.json#adapter-twitter-x-login-redirect-oembed",
+  "conformance/fixtures/adapters.json#adapter-twitter-api-v2-with-token",
+]
 
 [[ability]]
 id = "adapter.facebook"
 upstream = "Adapters\\Facebook (Graph API v25.0 oembed_video/post/page, /login?next unwrapping, facebook:token, head title)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-facebook-video-and-title",
+]
 
 [[ability]]
 id = "adapter.instagram"
 upstream = "Adapters\\Instagram (Graph API v25.0 instagram_oembed, /login fallback, instagram:token)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-instagram-oembed-login-fallback",
+]
 
 [[ability]]
 id = "adapter.twitch"
 upstream = "Adapters\\Twitch (video/clip/channel iframe with twitch:parent or JS embed fallback)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-twitch-video-with-parent",
+  "conformance/fixtures/adapters.json#adapter-twitch-clip-with-parent",
+  "conformance/fixtures/adapters.json#adapter-twitch-channel-without-parent",
+]
 
 [[ability]]
 id = "adapter.kick"
 upstream = "Adapters\\Kick (channel iframe excluding reserved paths, VOD API v1 + channel videos v2)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-kick-channel-iframe",
+  "conformance/fixtures/adapters.json#adapter-kick-vod-api",
+]
 
 [[ability]]
 id = "adapter.github"
 upstream = "Adapters\\Github (blob .geojson and .stl embed scripts)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-github-geojson",
+  "conformance/fixtures/adapters.json#adapter-github-stl",
+]
 
 [[ability]]
 id = "adapter.gist"
 upstream = "Adapters\\Gist (.json API for owner, authorUrl, created_at, stylesheet+div code)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-gist-api",
+]
 
 [[ability]]
 id = "adapter.wikipedia"
 upstream = "Adapters\\Wikipedia (/w/api.php MediaWiki extracts API for title and description)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-wikipedia-api",
+]
 
 [[ability]]
 id = "adapter.archive"
 upstream = "Adapters\\Archive (?output=json API, Internet Archive provider name, /details/* -> /embed/* iframe)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-archive-api-and-embed",
+]
 
 [[ability]]
 id = "adapter.flickr"
 upstream = "Adapters\\Flickr (/photos/* fallback /player iframe)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-flickr-photos-fallback",
+]
 
 [[ability]]
 id = "adapter.pinterest"
 upstream = "Adapters\\Pinterest (/pin/* fallback embedPin anchor and pinit.js script)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-pinterest-pin-fallback",
+]
 
 [[ability]]
 id = "adapter.slides"
 upstream = "Adapters\\Slides (/embed iframe fallback)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-slides-embed-fallback",
+]
 
 [[ability]]
 id = "adapter.bandcamp"
 upstream = "Adapters\\Bandcamp (fixed provider name 'Bandcamp')"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-bandcamp-provider-name",
+]
 
 [[ability]]
 id = "adapter.google_drive"
 upstream = "Adapters\\GoogleDrive (/file/d/<id> and /open?id=<id> preview iframe, suppressed on HTTP >= 400)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-google-drive-file-preview",
+  "conformance/fixtures/adapters.json#adapter-google-drive-open-and-404-suppressed",
+]
 
 [[ability]]
 id = "adapter.cadenaser"
 upstream = "Adapters\\CadenaSer (/audio/* -> /widget/* iframe fallback)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-cadenaser-audio-widget",
+]
 
 [[ability]]
 id = "adapter.ideone"
 upstream = "Adapters\\Ideone (/{id} -> e.js script fallback)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-ideone-script-embed",
+]
 
 [[ability]]
 id = "adapter.snipplr"
 upstream = "Adapters\\Snipplr (/view/{id} div + embed scripts fallback)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-snipplr-embed",
+]
 
 [[ability]]
 id = "adapter.imageshack"
 upstream = "Adapters\\ImageShack (/i/{id} -> api.imageshack.com v2 metadata and direct_link image)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-imageshack-api",
+]
 
 [[ability]]
 id = "adapter.bilibili"
 upstream = "Adapters\\Bilibili (BV/av player iframe, error page and template placeholder filtering)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-bilibili-bv-video",
+  "conformance/fixtures/adapters.json#adapter-bilibili-error-page-and-template-filtered",
+]
 
 [[ability]]
 id = "adapter.youku"
 upstream = "Adapters\\Youku (youku.com/tudou.com /v_show/id_*.html player iframe)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-youku-video",
+]
 
 [[ability]]
 id = "adapter.netease"
 upstream = "Adapters\\NetEase (fragment route normalization, outchain player iframe, Chinese artist extraction)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-netease-fragment-normalized-and-author",
+]
 
 [[ability]]
 id = "adapter.tencent_video"
 upstream = "Adapters\\TencentVideo (/x/cover and /x/page vid player iframe)"
-status = "planned"
+status = "covered"
 core = false
+tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::all_provider_adapters_match_php_fixtures",
+  "conformance/fixtures/adapters.json#adapter-tencent-video-cover",
+]

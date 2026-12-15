@@ -1,0 +1,42 @@
+[package]
+name = "laravel-rust-embed-core"
+description = "Rust port of embed/embed: framework-free link-preview and metadata extraction with SSRF-safe fetching, oEmbed, OpenGraph, Twitter Cards, JSON-LD, and provider adapters. Community package, not affiliated with Laravel."
+documentation = "https://docs.rs/laravel-rust-embed-core"
+readme = "README.md"
+keywords = ["laravel", "embed", "oembed", "opengraph", "metadata"]
+categories = ["network-programming", "web-programming"]
+include = ["src/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+async-trait.workspace = true
+encoding_rs.workspace = true
+form_urlencoded.workspace = true
+futures-util.workspace = true
+html-escape.workspace = true
+idna.workspace = true
+jiff.workspace = true
+percent-encoding.workspace = true
+psl.workspace = true
+quick-xml.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+scraper.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["net", "rt", "sync", "time"] }
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt-multi-thread", "sync", "time"] }
+
+[lints]
+workspace = true

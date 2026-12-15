@@ -1,0 +1,42 @@
+[package]
+name = "laravel-rust-embed-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+laravel-rust-embed-core = { path = "../crates/laravel-rust-embed-core" }
+serde_json = "1.0.157"
+url = "2"
+
+[[bin]]
+name = "parse_html"
+path = "fuzz_targets/parse_html.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "expand_jsonld"
+path = "fuzz_targets/expand_jsonld.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_oembed_xml"
+path = "fuzz_targets/parse_oembed_xml.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "classify_ip"
+path = "fuzz_targets/classify_ip.rs"
+test = false
+doc = false
+bench = false
