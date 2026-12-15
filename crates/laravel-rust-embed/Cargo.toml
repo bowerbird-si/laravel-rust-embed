@@ -15,6 +15,15 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
+laravel-rust = { version = "0.3", default-features = false }
+laravel-rust-embed-core = { version = "0.1.0", path = "../laravel-rust-embed-core" }
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt-multi-thread"] }
 
 [lints]
 workspace = true

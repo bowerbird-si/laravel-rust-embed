@@ -56,12 +56,12 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-embed/blob/main/doc
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-embed` | none | — | — | 1.99 |
+| `laravel-rust-embed` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 | `laravel-rust-embed-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-20 tests · 139 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
+26 tests · 139 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
