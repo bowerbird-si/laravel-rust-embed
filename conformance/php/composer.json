@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-rust-embed-conformance",
+    "description": "The PHP oracle for laravel-rust-embed's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "embed/embed": "v4.8.1"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
