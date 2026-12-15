@@ -23,6 +23,7 @@ tracing.workspace = true
 url.workspace = true
 
 [dev-dependencies]
+serde.workspace = true
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt-multi-thread"] }
 
 [lints]

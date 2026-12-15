@@ -4,10 +4,9 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-embed/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-embed/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-embed/blob/main/docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20139%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
-Rust port of [`embed/embed`](https://github.com/php-embed/Embed): link-preview and metadata extraction from OpenGraph, Twitter Cards, oEmbed, JSON-LD, HTML meta, and provider adapters.
+Rust port of [`embed/embed`](https://github.com/php-embed/Embed) v4.8.1: link-preview and metadata extraction from OpenGraph, Twitter Cards, oEmbed, JSON-LD, HTML meta, and 24 provider adapters, with SSRF-safe fetching by default.
 
-It aims to produce the same output as the PHP package on Laravel for Rust, and is tested against fixtures
-that PHP itself generates.
+It produces the same extracted metadata as the PHP package on Laravel for Rust, tested against fixtures that PHP itself generates.
 
 **Status:** in development, not released yet.
 
@@ -19,10 +18,41 @@ laravel-rust-embed = { git = "https://github.com/bowerbird-si/laravel-rust-embed
 ```
 
 ```rust
-//! Quick start: the README shows this program, and CI builds and runs it.
+use laravel::Application;
+use laravel_rust_embed::{Embed, EmbedServiceProvider, HttpResponse};
 
-fn main() {
-    println!("laravel-rust-embed {}", laravel_rust_embed::version());
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // 1. Register the service provider on a Laravel for Rust application:
+    let _app_builder = Application::configure().with_providers(|providers| {
+        providers.add(EmbedServiceProvider::new());
+    });
+
+    // 2. Or extract link-preview metadata directly (here from an in-memory HTML document):
+    let html = r#"<!doctype html>
+    <html lang="en">
+      <head>
+        <title>Rust Link Preview</title>
+        <meta property="og:title" content="Example Article">
+        <meta property="og:description" content="Extracted with laravel-rust-embed.">
+        <meta property="og:image" content="/media/cover.jpg">
+      </head>
+      <body></body>
+    </html>"#;
+
+    let embed = Embed::new();
+    let info = embed
+        .extract_response(
+            "https://example.com/articles/rust-embed",
+            HttpResponse::html(html.as_bytes().to_vec()),
+        )
+        .await?;
+
+    println!("title: {:?}", info.title());
+    println!("description: {:?}", info.description());
+    println!("image: {:?}", info.image());
+    println!("provider: {}", info.provider_name());
+    Ok(())
 }
 ```
 
@@ -45,7 +75,11 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 
 ## Differences from PHP
 
-None yet. Every deliberate difference is listed here, with its reason.
+- **SSRF-safe HTTP transport by default:** `SafeHttpClient` enforces `UrlPolicy` on every request, redirect hop, oEmbed endpoint, and adapter API call: blocking non-public/private/loopback/link-local/zoned IPv6 targets, pinning resolved IPs per hop against DNS rebinding, stripping credentials cross-origin, and capping timeouts (`10s` total / `10s` connect), redirects (`10`, ceiling `50`), and response size (`5,000,000` bytes).
+- **Async API & typed timestamps:** `get`, `get_multi`, and `extract_response` are `async` functions; `published_time` returns `Option<jiff::Timestamp>`.
+- **Scoped adapter credentials:** Optional provider API keys such as `twitter:token` are attached only to that provider's API request rather than shared default headers.
+- **Public suffix list:** Host matching uses the `psl` crate instead of a bundled PSL text file.
+- **Laravel integration & testing fake:** Configuration is loaded from `EMBED_*` env vars via `EmbedServiceProvider` and `EmbedConfig`, and `testing::fake()` stubs requests in `APP_ENV=testing`.
 
 ## Installation and configuration
 
@@ -61,7 +95,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-embed/blob/main/doc
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-26 tests · 139 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
+27 tests · 139 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->
@@ -79,7 +113,7 @@ sure, open an issue first.
 
 ## Credits
 
-Based on [embed/embed](https://github.com/php-embed/Embed). Its licence notice is in [NOTICE](NOTICE).
+Based on [embed/embed](https://github.com/php-embed/Embed) and the [oembed.com](https://oembed.com/) provider registry (`iamcal/oembed`). Their licence notices are in [NOTICE](NOTICE).
 
 ## Status and licence
 
