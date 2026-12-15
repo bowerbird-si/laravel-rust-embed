@@ -48,14 +48,14 @@ impl OEmbed {
     /// Discovers an oEmbed endpoint from HTML `<link>` tags or the built-in provider registry,
     /// fetches it through `crawler` (enforcing [`UrlPolicy`](crate::UrlPolicy)), and parses JSON
     /// or XML.
-    pub async fn discover_and_fetch(
+    pub fn discover_and_fetch<'a>(
         document: &Document,
-        final_uri: &Url,
+        final_uri: &'a Url,
         initial_uri: &Url,
-        crawler: &Crawler,
+        crawler: &'a Crawler,
         extra_query_params: &BTreeMap<String, String>,
         custom_endpoint: Option<(Url, Option<String>)>,
-    ) -> Self {
+    ) -> impl std::future::Future<Output = Self> + Send + 'a {
         let mut defaults: Map<String, Value> = Map::new();
 
         let endpoint = if let Some((ep, default_url)) = custom_endpoint {
@@ -73,39 +73,41 @@ impl OEmbed {
             )
         };
 
-        let Some(endpoint_url) = endpoint else {
-            return Self::empty(final_uri.clone());
-        };
+        async move {
+            let Some(endpoint_url) = endpoint else {
+                return Self::empty(final_uri.clone());
+            };
 
-        let req = crawler.create_request("GET", endpoint_url.as_str());
-        let resp = match crawler.send_request(req).await {
-            Ok(r) => r,
-            Err(EmbedError::Blocked { .. }) | Err(_) => {
-                return Self {
-                    endpoint: Some(endpoint_url),
-                    data: Map::new(),
-                    base_uri: final_uri.clone(),
-                };
+            let req = crawler.create_request("GET", endpoint_url.as_str());
+            let resp = match crawler.send_request(req).await {
+                Ok(r) => r,
+                Err(EmbedError::Blocked { .. }) | Err(_) => {
+                    return Self {
+                        endpoint: Some(endpoint_url),
+                        data: Map::new(),
+                        base_uri: final_uri.clone(),
+                    };
+                }
+            };
+
+            let body_str = String::from_utf8_lossy(&resp.body);
+            let mut data = if is_xml_endpoint(&endpoint_url) {
+                parse_oembed_xml(&body_str)
+            } else {
+                parse_oembed_json(&body_str)
+            };
+
+            if !data.is_empty() {
+                for (k, v) in defaults {
+                    data.entry(k).or_insert(v);
+                }
             }
-        };
 
-        let body_str = String::from_utf8_lossy(&resp.body);
-        let mut data = if is_xml_endpoint(&endpoint_url) {
-            parse_oembed_xml(&body_str)
-        } else {
-            parse_oembed_json(&body_str)
-        };
-
-        if !data.is_empty() {
-            for (k, v) in defaults {
-                data.entry(k).or_insert(v);
+            Self {
+                endpoint: Some(endpoint_url),
+                data,
+                base_uri: final_uri.clone(),
             }
-        }
-
-        Self {
-            endpoint: Some(endpoint_url),
-            data,
-            base_uri: final_uri.clone(),
         }
     }
 
