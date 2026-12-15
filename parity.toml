@@ -5,7 +5,7 @@ schema = 1
 [upstream]
 package = "embed/embed"
 version = "4.8.1"
-commit = "84d02e32b3fa40869e767a5a4d0df0c65a717015"     # the full commit SHA of that release
+commit = "84d02e32b3fa40869e767a5a4d0df0c65a717015"
 license = "MIT"
 url = "https://github.com/php-embed/Embed"
 
@@ -15,27 +15,410 @@ image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65
 php = "8.4"
 
 [environment.packages]
+"composer/ca-bundle" = "1.6.2"
 "embed/embed" = "v4.8.1"
+"nyholm/psr7" = "1.8.3"
+"oscarotero/html-parser" = "v0.1.8"
+"psr/http-client" = "1.0.3"
+"psr/http-factory" = "1.1.0"
+"psr/http-message" = "2.0"
+"symfony/css-selector" = "v7.4.26"
 
 [regenerate]
-setup = "install-php-extensions @composer >/dev/null"
+setup = "install-php-extensions intl @composer >/dev/null"
 command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 139
 source = "self"
 
 [parity]
 level = "partial"
 verified = 2026-12-15
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# ---------------------------------------------------------------------------
+# Core entrypoints, factory and models
+# ---------------------------------------------------------------------------
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of embed/embed"
+id = "embed.get"
+upstream = "Embed::get($url) normalizes URI, fetches, extracts metadata, and follows one meta-refresh hop when oEmbed is empty"
 status = "planned"
 core = true
+
+[[ability]]
+id = "embed.get_multi"
+upstream = "Embed::getMulti(...$urls) fetches and extracts multiple URLs"
+status = "planned"
+core = true
+
+[[ability]]
+id = "embed.settings"
+upstream = "Embed::setSettings($settings) / Extractor::getSetting($key) configures oEmbed, Mastodon, Twitch and provider tokens"
+status = "planned"
+core = true
+
+[[ability]]
+id = "factory.custom_adapter"
+upstream = "ExtractorFactory::addAdapter(), removeAdapter(), setDefault() host-based adapter registration"
+status = "planned"
+core = false
+
+[[ability]]
+id = "factory.custom_detector"
+upstream = "ExtractorFactory::addDetector() / Extractor::addDetector() custom named detectors"
+status = "planned"
+core = false
+
+[[ability]]
+id = "extractor.resolve_uri"
+upstream = "Extractor::resolveUri() / resolveUri() resolves relative and protocol-relative HTTP(S) URIs and strips fragments and jsessionid"
+status = "planned"
+core = true
+
+[[ability]]
+id = "embed_code.model"
+upstream = "EmbedCode holds html, width, height, computed aspect ratio, string and JSON serialization"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# Document, Metas, OEmbed and LinkedData APIs
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "document.html_parsing"
+upstream = "Document HTML parsing, charset detection, <br> handling, CSS/DOM selection and node removal"
+status = "planned"
+core = true
+
+[[ability]]
+id = "metas.extraction"
+upstream = "Metas extracts <meta> tags by name, property, or itemprop with case-insensitive lookup"
+status = "planned"
+core = true
+
+[[ability]]
+id = "oembed.discovery_and_json"
+upstream = "OEmbed discovers JSON oEmbed <link rel=alternate>, merges oembed:query_parameters, and parses JSON"
+status = "planned"
+core = true
+
+[[ability]]
+id = "oembed.xml_format"
+upstream = "OEmbed discovers XML oEmbed endpoints, strips DOCTYPE, unwraps CDATA, and parses XML safely"
+status = "planned"
+core = false
+
+[[ability]]
+id = "oembed.provider_registry"
+upstream = "OEmbed falls back to built-in oEmbed provider registry matching final then initial request URI"
+status = "planned"
+core = true
+
+[[ability]]
+id = "linked_data.jsonld"
+upstream = "LinkedData extracts application/ld+json blocks, selects mainEntityOfPage, expands bundled schema.org context only, and refuses remote contexts"
+status = "planned"
+core = true
+
+# ---------------------------------------------------------------------------
+# Base detectors (19 detectors)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "detector.title"
+upstream = "Detectors\\Title (oEmbed -> og/twitter/meta titles -> <head><title>)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "detector.description"
+upstream = "Detectors\\Description (oEmbed -> og/twitter/meta descriptions -> LinkedData description)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "detector.url"
+upstream = "Detectors\\Url (oEmbed url -> oEmbed web_page -> response URI)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "detector.code"
+upstream = "Detectors\\Code (oEmbed html / Mastodon iframe -> oEmbed photo -> og:video -> twitter:player -> binary Content-Type)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "detector.image"
+upstream = "Detectors\\Image (oEmbed image/thumbnail -> og/twitter/lp image -> link image_src -> LinkedData image.url -> image/* Content-Type)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "detector.author_name"
+upstream = "Detectors\\AuthorName (oEmbed author_name -> article/book/twitter/dcterms/author metas)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "detector.author_url"
+upstream = "Detectors\\AuthorUrl (oEmbed author_url -> twitter:creator URL)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "detector.provider_name"
+upstream = "Detectors\\ProviderName (oEmbed provider_name -> og:site_name/publisher/app-name -> public-suffix domain fallback)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "detector.provider_url"
+upstream = "Detectors\\ProviderUrl (oEmbed provider_url -> og:website -> URI origin)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "detector.favicon"
+upstream = "Detectors\\Favicon (shortcut icon -> icon -> /favicon.ico fallback)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "detector.icon"
+upstream = "Detectors\\Icon (apple-touch-icon-precomposed -> apple-touch-icon -> sized icon 144/96/48)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "detector.feeds"
+upstream = "Detectors\\Feeds (alternate links for atom, json, rdf, rss, application/xml, text/xml)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "detector.keywords"
+upstream = "Detectors\\Keywords (comma-split, trimmed, lowercased, deduplicated tags from metas and LinkedData)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "detector.language"
+upstream = "Detectors\\Language (<html lang/xml:lang> -> metas -> http-equiv content-language -> LinkedData inLanguage)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "detector.languages"
+upstream = "Detectors\\Languages (<link hreflang href> map resolved to absolute URIs)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "detector.license"
+upstream = "Detectors\\License (oEmbed license_url -> meta copyright)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "detector.cms"
+upstream = "Detectors\\Cms (blogspot/wordpress host and meta generator detection)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "detector.published_time"
+upstream = "Detectors\\PublishedTime (oEmbed pubdate -> primary metas -> LinkedData -> /YYYY/MM/DD/ path -> secondary metas)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "detector.redirect"
+upstream = "Detectors\\Redirect (<meta http-equiv=refresh> URL extraction)"
+status = "planned"
+core = false
+
+# ---------------------------------------------------------------------------
+# HTTP client, SSRF policy and helpers
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "http.ip_classifier"
+upstream = "Http\\IpClassifier (public vs non-public IPv4/IPv6 ranges, embedded IPv4, inet_aton spellings, zoned IPv6)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "http.url_policy"
+upstream = "Http\\UrlPolicy (scheme/host/port/IP checks, allowPrivateNetworks, withAllowedHosts, withAllowedPorts, IDN/punycode, custom resolver)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "http.ssrf_redirect_and_pinning"
+upstream = "Http\\CurlDispatcher (IP pinning against DNS rebinding, per-hop redirect validation, max_redirs, cross-origin credential stripping, timeout/size/binary caps)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "http.default_headers_and_referer"
+upstream = "Http\\Crawler (default User-Agent/Cache-Control, custom default headers, Referer handling, Content-Location effective URI)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "helpers.clean_and_html"
+upstream = "Embed\\clean() and Embed\\html() text normalization and HTML tag rendering"
+status = "planned"
+core = false
+
+# ---------------------------------------------------------------------------
+# Provider adapters (24 adapters)
+# ---------------------------------------------------------------------------
+
+[[ability]]
+id = "adapter.youtube"
+upstream = "Adapters\\Youtube (timestamp start/t/end injection, maxresdefault thumbnail upgrade, channel Atom feed)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "adapter.vimeo"
+upstream = "Adapters\\Vimeo (i.vimeocdn.com full-size thumbnail rewrite)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "adapter.twitter"
+upstream = "Adapters\\Twitter (twitter.com/x.com status oEmbed, redirect-wall title fallback, Twitter API v2 with scoped token)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "adapter.facebook"
+upstream = "Adapters\\Facebook (Graph API v25.0 oembed_video/post/page, /login?next unwrapping, facebook:token, head title)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.instagram"
+upstream = "Adapters\\Instagram (Graph API v25.0 instagram_oembed, /login fallback, instagram:token)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.twitch"
+upstream = "Adapters\\Twitch (video/clip/channel iframe with twitch:parent or JS embed fallback)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.kick"
+upstream = "Adapters\\Kick (channel iframe excluding reserved paths, VOD API v1 + channel videos v2)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.github"
+upstream = "Adapters\\Github (blob .geojson and .stl embed scripts)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.gist"
+upstream = "Adapters\\Gist (.json API for owner, authorUrl, created_at, stylesheet+div code)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.wikipedia"
+upstream = "Adapters\\Wikipedia (/w/api.php MediaWiki extracts API for title and description)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.archive"
+upstream = "Adapters\\Archive (?output=json API, Internet Archive provider name, /details/* -> /embed/* iframe)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.flickr"
+upstream = "Adapters\\Flickr (/photos/* fallback /player iframe)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.pinterest"
+upstream = "Adapters\\Pinterest (/pin/* fallback embedPin anchor and pinit.js script)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.slides"
+upstream = "Adapters\\Slides (/embed iframe fallback)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.bandcamp"
+upstream = "Adapters\\Bandcamp (fixed provider name 'Bandcamp')"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.google_drive"
+upstream = "Adapters\\GoogleDrive (/file/d/<id> and /open?id=<id> preview iframe, suppressed on HTTP >= 400)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.cadenaser"
+upstream = "Adapters\\CadenaSer (/audio/* -> /widget/* iframe fallback)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.ideone"
+upstream = "Adapters\\Ideone (/{id} -> e.js script fallback)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.snipplr"
+upstream = "Adapters\\Snipplr (/view/{id} div + embed scripts fallback)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.imageshack"
+upstream = "Adapters\\ImageShack (/i/{id} -> api.imageshack.com v2 metadata and direct_link image)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.bilibili"
+upstream = "Adapters\\Bilibili (BV/av player iframe, error page and template placeholder filtering)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.youku"
+upstream = "Adapters\\Youku (youku.com/tudou.com /v_show/id_*.html player iframe)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.netease"
+upstream = "Adapters\\NetEase (fragment route normalization, outchain player iframe, Chinese artist extraction)"
+status = "planned"
+core = false
+
+[[ability]]
+id = "adapter.tencent_video"
+upstream = "Adapters\\TencentVideo (/x/cover and /x/page vid player iframe)"
+status = "planned"
+core = false

@@ -1,0 +1,292 @@
+{
+    "cases": [
+        {
+            "id": "extract-opengraph-and-twitter-cards",
+            "kind": "extract",
+            "input": {
+                "url": "https://blog.example.com/posts/rust-embed",
+                "responses": {
+                    "https://blog.example.com/posts/rust-embed": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html lang=\"en-US\"><head><title>HTML Title</title><meta property=\"og:title\" content=\"OG Title &amp; Preview\"><meta property=\"og:description\" content=\"OpenGraph <b>summary</b> text\"><meta property=\"og:image\" content=\"/media/hero.jpg\"><meta property=\"og:site_name\" content=\"Example Blog\"><meta property=\"og:website\" content=\"https://blog.example.com\"><meta property=\"article:author\" content=\"Jane Van Placeholder\"><meta name=\"twitter:creator\" content=\"@janeplaceholder\"><meta property=\"article:published_time\" content=\"2026-05-12T10:30:00Z\"><meta name=\"keywords\" content=\"Rust, Laravel, OpenGraph, rust, 0, truncated...\"><meta name=\"copyright\" content=\"MIT License\"><meta name=\"generator\" content=\"WordPress 6.6\"><link rel=\"shortcut icon\" href=\"/static/shortcut.ico\"><link rel=\"apple-touch-icon-precomposed\" href=\"/static/apple-pre.png\"><link rel=\"alternate\" type=\"application/rss+xml\" href=\"/feed.xml\"><link rel=\"alternate\" type=\"application/atom+xml\" href=\"/atom.xml\"><link rel=\"alternate\" hreflang=\"en\" href=\"/en/posts/rust-embed\"><link rel=\"alternate\" hreflang=\"fr\" href=\"https://fr.example.com/posts/rust-embed\"></head><body><h1>Hello</h1></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-fallback-html-title-and-meta-defaults",
+            "kind": "extract",
+            "input": {
+                "url": "https://www.portal.gov.pt/2020/05/19/announcement",
+                "date_only": true,
+                "responses": {
+                    "https://www.portal.gov.pt/2020/05/19/announcement": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html xml:lang=\"pt-PT\"><head><title>  Simple   Page\nTitle  </title><meta name=\"description\" content=\"Plain meta description\"><link rel=\"icon\" sizes=\"96x96\" href=\"/icon-96.png\"><link rel=\"image_src\" href=\"/thumb.png\"></head><body><p>Body</p></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-provider-name-co-uk-suffix",
+            "kind": "extract",
+            "input": {
+                "url": "https://news.example.co.uk/story",
+                "responses": {
+                    "https://news.example.co.uk/story": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Story</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-og-video-mp4-and-hls-ignored",
+            "kind": "extract",
+            "input": {
+                "url": "https://media.example.com/watch/1",
+                "responses": {
+                    "https://media.example.com/watch/1": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Video</title><meta property=\"og:video:secure_url\" content=\"https://cdn.example.com/clip.mp4\"><meta name=\"twitter:player:width\" content=\"800\"><meta name=\"twitter:player:height\" content=\"450\"></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-og-video-hls-skipped-falls-back-to-twitter-player",
+            "kind": "extract",
+            "input": {
+                "url": "https://media.example.com/watch/hls",
+                "responses": {
+                    "https://media.example.com/watch/hls": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>HLS</title><meta property=\"og:video\" content=\"https://cdn.example.com/stream.m3u8\"><meta property=\"og:video:type\" content=\"application/vnd.apple.mpegurl\"><meta name=\"twitter:player\" content=\"https://player.example.com/embed/1\"><meta name=\"twitter:player:width\" content=\"640\"><meta name=\"twitter:player:height\" content=\"360\"></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-og-video-flash-ignored",
+            "kind": "extract",
+            "input": {
+                "url": "https://media.example.com/watch/flash",
+                "responses": {
+                    "https://media.example.com/watch/flash": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Flash</title><meta property=\"og:video\" content=\"https://cdn.example.com/legacy.swf\"></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-binary-audio-content-type",
+            "kind": "extract",
+            "input": {
+                "url": "https://cdn.example.com/audio/track.mp3",
+                "responses": {
+                    "https://cdn.example.com/audio/track.mp3": {
+                        "status": 200,
+                        "headers": { "Content-Type": "audio/mpeg" },
+                        "body": ""
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-binary-image-content-type",
+            "kind": "extract",
+            "input": {
+                "url": "https://cdn.example.com/img/photo.jpg",
+                "responses": {
+                    "https://cdn.example.com/img/photo.jpg": {
+                        "status": 200,
+                        "headers": { "Content-Type": "image/jpeg" },
+                        "body": ""
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-cms-host-and-generator-variants",
+            "kind": "extract",
+            "input": {
+                "url": "https://demo.blogspot.com/2026/01/post.html",
+                "responses": {
+                    "https://demo.blogspot.com/2026/01/post.html": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Blogger Post</title><meta http-equiv=\"content-language\" content=\"es\"></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-cms-mediawiki-and-unix-timestamp",
+            "kind": "extract",
+            "input": {
+                "url": "https://wiki.example.com/Article",
+                "responses": {
+                    "https://wiki.example.com/Article": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Wiki</title><meta name=\"generator\" content=\"MediaWiki 1.42.0\"><meta name=\"timestamp\" content=\"1700000000\"><meta name=\"application-name\" content=\"ExampleWiki\"></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-iso-8859-1-charset-from-meta",
+            "kind": "extract",
+            "input": {
+                "url": "https://legacy.example.com/latin",
+                "responses": {
+                    "https://legacy.example.com/latin": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=UTF-8" },
+                        "body": "<!doctype html><html><head><title>Café &amp; Résumé</title><meta name=\"description\" content=\"Line 1<br>Line 2\"></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-meta-refresh-follows-one-hop",
+            "kind": "extract",
+            "input": {
+                "url": "https://example.com/old",
+                "record_requests": true,
+                "responses": {
+                    "https://example.com/old": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Redirecting</title><meta http-equiv=\"refresh\" content=\"0;url='/new'\"></head><body></body></html>"
+                    },
+                    "https://example.com/new": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Destination Page</title><meta http-equiv=\"refresh\" content=\"0;url=/third\"></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-meta-refresh-blocked-target-keeps-original",
+            "kind": "extract",
+            "input": {
+                "url": "https://example.com/bounce-private",
+                "responses": {
+                    "https://example.com/bounce-private": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Original Safe Page</title><meta http-equiv=\"refresh\" content=\"0;url=http://127.0.0.1/secret\"></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-mastodon-iframe-enabled",
+            "kind": "extract",
+            "input": {
+                "url": "https://social.example.com/@jane/12345",
+                "settings": { "mastodon:iframe": true },
+                "responses": {
+                    "https://social.example.com/@jane/12345": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Toot</title><link rel=\"alternate\" type=\"application/json+oembed\" href=\"https://social.example.com/api/oembed?url=https://social.example.com/@jane/12345\"></head><body></body></html>"
+                    },
+                    "https://social.example.com/api/oembed?url=https%3A%2F%2Fsocial.example.com%2F%40jane%2F12345": {
+                        "status": 200,
+                        "headers": { "Content-Type": "application/json" },
+                        "body": "{\"type\":\"rich\",\"title\":\"Status\",\"width\":450,\"html\":\"<blockquote class=\\\"mastodon-embed\\\" data-embed-url=\\\"https://social.example.com/@jane/12345/embed\\\"><p>Hello</p></blockquote><script src=\\\"https://social.example.com/embed.js\\\"></script>\"}"
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-mastodon-iframe-cross-host-rejected",
+            "kind": "extract",
+            "input": {
+                "url": "https://social.example.com/@jane/12346",
+                "settings": { "mastodon:iframe": true },
+                "responses": {
+                    "https://social.example.com/@jane/12346": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Toot</title><link rel=\"alternate\" type=\"application/json+oembed\" href=\"https://social.example.com/api/oembed?url=https://social.example.com/@jane/12346\"></head><body></body></html>"
+                    },
+                    "https://social.example.com/api/oembed?url=https%3A%2F%2Fsocial.example.com%2F%40jane%2F12346": {
+                        "status": 200,
+                        "headers": { "Content-Type": "application/json" },
+                        "body": "{\"type\":\"rich\",\"title\":\"Cross Host\",\"width\":450,\"html\":\"<blockquote class=\\\"mastodon-embed\\\" data-embed-url=\\\"https://evil.example.test/@jane/12346/embed\\\"><p>Hello</p></blockquote>\"}"
+                    }
+                }
+            }
+        },
+        {
+            "id": "extract-multi-urls",
+            "kind": "extract_multi",
+            "input": {
+                "urls": [
+                    "https://example.com/first",
+                    "https://example.com/second"
+                ],
+                "responses": {
+                    "https://example.com/first": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>First</title></head><body></body></html>"
+                    },
+                    "https://example.com/second": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Second</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "document-css-query-and-remove",
+            "kind": "document_query",
+            "input": {
+                "url": "https://example.com/doc",
+                "remove_css": [".ads"],
+                "css_queries": [
+                    { "name": "heading", "selector": "article h1" },
+                    { "name": "items", "selector": "ul.tags li" },
+                    { "name": "count", "selector": "div.meta", "attr": "data-count" },
+                    { "name": "link", "selector": "a.more", "attr": "href" }
+                ],
+                "responses": {
+                    "https://example.com/doc": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Doc</title></head><body><div class=\"ads\"><h1>Ad</h1></div><article><h1>Main Heading</h1><div class=\"meta\" data-count=\"42\"></div><ul class=\"tags\"><li>One</li><li>Two</li></ul><a class=\"more\" href=\"/next\">Next</a></article></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "factory-custom-adapter-and-detector",
+            "kind": "custom_factory",
+            "input": {
+                "url": "https://sub.custom.example.com/page",
+                "add_adapter": "custom.example.com",
+                "add_custom_detector": "greeting",
+                "responses": {
+                    "https://sub.custom.example.com/page": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Hello World</title></head><body></body></html>"
+                    }
+                }
+            }
+        }
+    ]
+}

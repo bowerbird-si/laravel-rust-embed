@@ -1,0 +1,522 @@
+{
+    "schema": 1,
+    "group": "url-policy",
+    "cases": [
+        {
+            "id": "ip-public-v4-dns",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "8.8.8.8"
+            },
+            "expected": true
+        },
+        {
+            "id": "ip-public-v4-cloudflare",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "1.1.1.1"
+            },
+            "expected": true
+        },
+        {
+            "id": "ip-private-v4-loopback",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "127.0.0.1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v4-rfc1918-10",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "10.0.0.1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v4-rfc1918-172",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "172.16.0.1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-public-v4-above-172",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "172.32.0.1"
+            },
+            "expected": true
+        },
+        {
+            "id": "ip-private-v4-rfc1918-192",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "192.168.1.1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v4-cgnat",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "100.64.0.1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v4-metadata",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "169.254.169.254"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v4-zero-net",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "0.0.0.0"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v4-benchmark",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "198.18.0.1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v4-multicast",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "224.0.0.1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v4-reserved",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "240.0.0.1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v4-doc-net",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "192.0.2.1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v6-loopback",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "::1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v6-ula",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "fd12:3456:789a::1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v6-link-local",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "fe80::1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v6-teredo",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "2001:0:4136:e378::1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-private-v6-doc",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "2001:db8::1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-public-v6-global",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "2606:4700:4700::1111"
+            },
+            "expected": true
+        },
+        {
+            "id": "ip-v6-mapped-loopback",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "::ffff:127.0.0.1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-v6-mapped-public",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "::ffff:8.8.8.8"
+            },
+            "expected": true
+        },
+        {
+            "id": "ip-v6-nat64-loopback",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "64:ff9b::7f00:1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-v6-6to4-private",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "2002:c0a8:1::"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-v6-compatible-loopback",
+            "kind": "ip_is_public",
+            "input": {
+                "ip": "::7f00:1"
+            },
+            "expected": false
+        },
+        {
+            "id": "ip-aton-decimal-loopback",
+            "kind": "ip_canonical",
+            "input": {
+                "ip": "2130706433"
+            },
+            "expected": "127.0.0.1"
+        },
+        {
+            "id": "ip-aton-short-loopback",
+            "kind": "ip_canonical",
+            "input": {
+                "ip": "127.1"
+            },
+            "expected": "127.0.0.1"
+        },
+        {
+            "id": "ip-aton-octal-loopback",
+            "kind": "ip_canonical",
+            "input": {
+                "ip": "0177.0.0.1"
+            },
+            "expected": "127.0.0.1"
+        },
+        {
+            "id": "ip-aton-hex-loopback",
+            "kind": "ip_canonical",
+            "input": {
+                "ip": "0x7f000001"
+            },
+            "expected": "127.0.0.1"
+        },
+        {
+            "id": "ip-aton-hostname-returns-null",
+            "kind": "ip_canonical",
+            "input": {
+                "ip": "example.com"
+            },
+            "expected": null
+        },
+        {
+            "id": "ip-equals-v4-and-mapped-v6",
+            "kind": "ip_equals",
+            "input": {
+                "left": "127.0.0.1",
+                "right": "::ffff:127.0.0.1"
+            },
+            "expected": true
+        },
+        {
+            "id": "policy-allows-public-hostname",
+            "kind": "url_policy",
+            "input": {
+                "url": "https://example.com/article",
+                "dns": {
+                    "example.com": [
+                        "8.8.8.8",
+                        "1.1.1.1"
+                    ]
+                }
+            },
+            "expected": {
+                "outcome": "allowed",
+                "ips": [
+                    "8.8.8.8",
+                    "1.1.1.1"
+                ]
+            }
+        },
+        {
+            "id": "policy-blocks-ftp-scheme",
+            "kind": "url_policy",
+            "input": {
+                "url": "ftp://example.com/file",
+                "dns": {
+                    "example.com": [
+                        "8.8.8.8"
+                    ]
+                }
+            },
+            "expected": {
+                "outcome": "blocked",
+                "reason": "scheme"
+            }
+        },
+        {
+            "id": "policy-blocks-file-scheme",
+            "kind": "url_policy",
+            "input": {
+                "url": "file:///etc/passwd",
+                "dns": []
+            },
+            "expected": {
+                "outcome": "blocked",
+                "reason": "scheme"
+            }
+        },
+        {
+            "id": "policy-blocks-userinfo",
+            "kind": "url_policy",
+            "input": {
+                "url": "http://user:pass@example.com/",
+                "dns": {
+                    "example.com": [
+                        "8.8.8.8"
+                    ]
+                }
+            },
+            "expected": {
+                "outcome": "blocked",
+                "reason": "host"
+            }
+        },
+        {
+            "id": "policy-blocks-backslash",
+            "kind": "url_policy",
+            "input": {
+                "url": "http://example.com\\@127.0.0.1/",
+                "dns": {
+                    "example.com": [
+                        "8.8.8.8"
+                    ]
+                }
+            },
+            "expected": {
+                "outcome": "blocked",
+                "reason": "host"
+            }
+        },
+        {
+            "id": "policy-blocks-mixed-public-and-private-dns",
+            "kind": "url_policy",
+            "input": {
+                "url": "https://example.com/",
+                "dns": {
+                    "example.com": [
+                        "8.8.8.8",
+                        "10.0.0.1"
+                    ]
+                }
+            },
+            "expected": {
+                "outcome": "blocked",
+                "reason": "non_public_address"
+            }
+        },
+        {
+            "id": "policy-blocks-literal-loopback-and-metadata",
+            "kind": "url_policy",
+            "input": {
+                "url": "http://169.254.169.254/latest/meta-data/",
+                "dns": []
+            },
+            "expected": {
+                "outcome": "blocked",
+                "reason": "non_public_address"
+            }
+        },
+        {
+            "id": "policy-blocks-decimal-loopback-literal",
+            "kind": "url_policy",
+            "input": {
+                "url": "http://2130706433/",
+                "dns": []
+            },
+            "expected": {
+                "outcome": "blocked",
+                "reason": "non_public_address"
+            }
+        },
+        {
+            "id": "policy-blocks-ipv6-mapped-loopback",
+            "kind": "url_policy",
+            "input": {
+                "url": "http://[::ffff:127.0.0.1]/",
+                "dns": []
+            },
+            "expected": {
+                "outcome": "blocked",
+                "reason": "non_public_address"
+            }
+        },
+        {
+            "id": "policy-dns-failure-is-network-error",
+            "kind": "url_policy",
+            "input": {
+                "url": "https://missing.example.test/",
+                "dns": []
+            },
+            "expected": {
+                "outcome": "network_error",
+                "code": 6
+            }
+        },
+        {
+            "id": "policy-allow-private-networks",
+            "kind": "url_policy",
+            "input": {
+                "url": "http://intranet.example.test/",
+                "allow_private": true,
+                "dns": {
+                    "intranet.example.test": [
+                        "10.1.2.3"
+                    ]
+                }
+            },
+            "expected": {
+                "outcome": "allowed",
+                "ips": [
+                    "10.1.2.3"
+                ]
+            }
+        },
+        {
+            "id": "policy-allowed-hosts-wildcard-matches-subdomain",
+            "kind": "url_policy",
+            "input": {
+                "url": "http://a.b.corp.example.test/",
+                "allowed_hosts": [
+                    "*.corp.example.test"
+                ],
+                "dns": {
+                    "a.b.corp.example.test": [
+                        "10.0.0.5"
+                    ]
+                }
+            },
+            "expected": {
+                "outcome": "allowed",
+                "ips": [
+                    "10.0.0.5"
+                ]
+            }
+        },
+        {
+            "id": "policy-allowed-hosts-wildcard-does-not-match-apex",
+            "kind": "url_policy",
+            "input": {
+                "url": "http://corp.example.test/",
+                "allowed_hosts": [
+                    "*.corp.example.test"
+                ],
+                "dns": {
+                    "corp.example.test": [
+                        "10.0.0.5"
+                    ]
+                }
+            },
+            "expected": {
+                "outcome": "blocked",
+                "reason": "non_public_address"
+            }
+        },
+        {
+            "id": "policy-allowed-hosts-idn-punycode",
+            "kind": "url_policy",
+            "input": {
+                "url": "http://bücher.example/",
+                "allowed_hosts": [
+                    "Bücher.Example"
+                ],
+                "dns": {
+                    "xn--bcher-kva.example": [
+                        "10.0.0.8"
+                    ]
+                }
+            },
+            "expected": {
+                "outcome": "allowed",
+                "ips": [
+                    "10.0.0.8"
+                ]
+            }
+        },
+        {
+            "id": "policy-allowed-ports-blocks-non-listed-port",
+            "kind": "url_policy",
+            "input": {
+                "url": "http://example.com:8080/",
+                "allowed_ports": [
+                    80,
+                    443
+                ],
+                "dns": {
+                    "example.com": [
+                        "8.8.8.8"
+                    ]
+                }
+            },
+            "expected": {
+                "outcome": "blocked",
+                "reason": "port"
+            }
+        },
+        {
+            "id": "policy-allowed-ports-uses-scheme-default",
+            "kind": "url_policy",
+            "input": {
+                "url": "https://example.com/",
+                "allowed_ports": [
+                    80,
+                    443
+                ],
+                "dns": {
+                    "example.com": [
+                        "8.8.8.8"
+                    ]
+                }
+            },
+            "expected": {
+                "outcome": "allowed",
+                "ips": [
+                    "8.8.8.8"
+                ]
+            }
+        }
+    ]
+}

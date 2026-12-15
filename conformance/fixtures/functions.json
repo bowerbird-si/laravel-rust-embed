@@ -1,0 +1,258 @@
+{
+    "schema": 1,
+    "group": "functions",
+    "cases": [
+        {
+            "id": "clean-strips-tags-and-collapses-whitespace",
+            "kind": "clean",
+            "input": {
+                "value": "  <b>Bold</b>  <img src=\"x\"/>text<!-- comment -->\n\tmore  ",
+                "allow_html": false
+            },
+            "expected": "Bold text more"
+        },
+        {
+            "id": "clean-keeps-less-than-before-digit-space-eq",
+            "kind": "clean",
+            "input": {
+                "value": "Brytere =&lt;250A | 1 < 2 and 3 &lt;= 4",
+                "allow_html": false
+            },
+            "expected": "Brytere =<250A | 1 < 2 and 3 <= 4"
+        },
+        {
+            "id": "clean-decodes-entities-and-strips-script-tags",
+            "kind": "clean",
+            "input": {
+                "value": "&lt;script&gt;alert(1)&lt;/script&gt;Hi &amp; bye",
+                "allow_html": false
+            },
+            "expected": "alert(1)Hi & bye"
+        },
+        {
+            "id": "clean-allow-html-preserves-tags",
+            "kind": "clean",
+            "input": {
+                "value": "  <iframe src=\"https://example.com/embed\"></iframe>\n  ",
+                "allow_html": true
+            },
+            "expected": "<iframe src=\"https://example.com/embed\"></iframe>"
+        },
+        {
+            "id": "clean-empty-returns-null",
+            "kind": "clean",
+            "input": {
+                "value": "   \n\t  ",
+                "allow_html": false
+            },
+            "expected": null
+        },
+        {
+            "id": "html-img-self-closing",
+            "kind": "html",
+            "input": {
+                "tag": "img",
+                "attributes": {
+                    "src": "https://example.com/a.jpg?x=1&y=2",
+                    "alt": "A \"quoted\" photo",
+                    "width": 640,
+                    "height": null
+                }
+            },
+            "expected": "<img src=\"https://example.com/a.jpg?x=1&amp;y=2\" alt=\"A &quot;quoted&quot; photo\" width=\"640\" />"
+        },
+        {
+            "id": "html-video-boolean-attributes",
+            "kind": "html",
+            "input": {
+                "tag": "video",
+                "attributes": {
+                    "src": "https://example.com/v.mp4",
+                    "controls": true,
+                    "autoplay": false
+                }
+            },
+            "expected": "<video src=\"https://example.com/v.mp4\" controls></video>"
+        },
+        {
+            "id": "html-iframe-with-content",
+            "kind": "html",
+            "input": {
+                "tag": "div",
+                "attributes": {
+                    "id": "box",
+                    "class": "card"
+                },
+                "content": "<span>inner</span>"
+            },
+            "expected": "<div id=\"box\" class=\"card\"><span>inner</span></div>"
+        },
+        {
+            "id": "is-http-accepts-http-https-and-relative",
+            "kind": "is_http",
+            "input": {
+                "uri": "https://example.com/page"
+            },
+            "expected": true
+        },
+        {
+            "id": "is-http-accepts-relative-path",
+            "kind": "is_http",
+            "input": {
+                "uri": "../assets/logo.png"
+            },
+            "expected": true
+        },
+        {
+            "id": "is-http-accepts-protocol-relative",
+            "kind": "is_http",
+            "input": {
+                "uri": "//cdn.example.com/app.js"
+            },
+            "expected": true
+        },
+        {
+            "id": "is-http-rejects-mailto",
+            "kind": "is_http",
+            "input": {
+                "uri": "mailto:info@example.com"
+            },
+            "expected": false
+        },
+        {
+            "id": "is-http-rejects-javascript",
+            "kind": "is_http",
+            "input": {
+                "uri": "javascript:void(0)"
+            },
+            "expected": false
+        },
+        {
+            "id": "is-http-rejects-data-uri",
+            "kind": "is_http",
+            "input": {
+                "uri": "data:image/png;base64,AAAA"
+            },
+            "expected": false
+        },
+        {
+            "id": "resolve-uri-relative-keeps-port",
+            "kind": "resolve_uri",
+            "input": {
+                "base": "http://example.test:8080/a/b",
+                "target": "c"
+            },
+            "expected": "http://example.test:8080/a/c"
+        },
+        {
+            "id": "resolve-uri-root-relative-keeps-port",
+            "kind": "resolve_uri",
+            "input": {
+                "base": "http://example.test:8080/a/b",
+                "target": "/x#frag"
+            },
+            "expected": "http://example.test:8080/x"
+        },
+        {
+            "id": "resolve-uri-protocol-relative",
+            "kind": "resolve_uri",
+            "input": {
+                "base": "https://example.com/a/b",
+                "target": "//cdn.example.com/favicon.ico"
+            },
+            "expected": "https://cdn.example.com/favicon.ico"
+        },
+        {
+            "id": "resolve-uri-strips-jsessionid-and-double-slash",
+            "kind": "resolve_uri",
+            "input": {
+                "base": "https://example.com/app/",
+                "target": "/dir//item;jsessionid=ABC123?k=1#top"
+            },
+            "expected": "https://example.com/dir/item?k=1"
+        },
+        {
+            "id": "resolve-uri-dot-segments",
+            "kind": "resolve_uri",
+            "input": {
+                "base": "https://example.com/a/b/c",
+                "target": ".././d/e"
+            },
+            "expected": "https://example.com/a/d/e"
+        },
+        {
+            "id": "match-path-wildcard",
+            "kind": "match_path",
+            "input": {
+                "pattern": "/*/*/blob/*",
+                "subject": "/acme/widget/blob/main/map.geojson"
+            },
+            "expected": true
+        },
+        {
+            "id": "get-directory-index",
+            "kind": "get_directory",
+            "input": {
+                "path": "/wiki/Rust_language",
+                "position": 1
+            },
+            "expected": "Rust_language"
+        },
+        {
+            "id": "is-empty-undefined-sentinel",
+            "kind": "is_empty",
+            "input": {
+                "values": [
+                    "en",
+                    "undefined"
+                ]
+            },
+            "expected": true
+        },
+        {
+            "id": "embed-code-ratio-16-9",
+            "kind": "embed_code",
+            "input": {
+                "html": "<iframe src=\"https://example.com/embed\"></iframe>",
+                "width": 640,
+                "height": 360
+            },
+            "expected": {
+                "html": "<iframe src=\"https://example.com/embed\"></iframe>",
+                "width": 640,
+                "height": 360,
+                "ratio": 56.25
+            }
+        },
+        {
+            "id": "embed-code-null-dimensions",
+            "kind": "embed_code",
+            "input": {
+                "html": "<script src=\"https://example.com/e.js\"></script>",
+                "width": null,
+                "height": null
+            },
+            "expected": {
+                "html": "<script src=\"https://example.com/e.js\"></script>",
+                "width": null,
+                "height": null,
+                "ratio": null
+            }
+        },
+        {
+            "id": "embed-code-zero-width-no-division-by-zero",
+            "kind": "embed_code",
+            "input": {
+                "html": "<iframe></iframe>",
+                "width": 0,
+                "height": 360
+            },
+            "expected": {
+                "html": "<iframe></iframe>",
+                "width": 0,
+                "height": 360,
+                "ratio": null
+            }
+        }
+    ]
+}

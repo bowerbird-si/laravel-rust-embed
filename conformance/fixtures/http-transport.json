@@ -1,0 +1,198 @@
+{
+    "schema": 1,
+    "group": "http-transport",
+    "cases": [
+        {
+            "id": "transport-basic-html-local-server",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/article",
+                "allow_private": true,
+                "resolve_to_loopback": [
+                    "example.test"
+                ]
+            },
+            "expected": {
+                "outcome": "ok",
+                "status": 200,
+                "final_url": "http://example.test:{PORT}/article",
+                "title": "Local OG Title",
+                "code": null,
+                "image": null,
+                "body_empty": false,
+                "echo": null
+            }
+        },
+        {
+            "id": "transport-follows-redirect-chain-and-tracks-final-url",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/redirect-hop-1",
+                "allow_private": true,
+                "resolve_to_loopback": [
+                    "example.test"
+                ]
+            },
+            "expected": {
+                "outcome": "ok",
+                "status": 200,
+                "final_url": "http://example.test:{PORT}/echo-headers",
+                "title": null,
+                "code": null,
+                "image": null,
+                "body_empty": false,
+                "echo": {
+                    "method": "GET",
+                    "has_authorization": false,
+                    "has_cookie": false,
+                    "referer": "http://example.test:{PORT}/redirect-hop-2",
+                    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:73.0) Gecko/20100101 Firefox/73.0"
+                }
+            }
+        },
+        {
+            "id": "transport-strips-credentials-cross-origin",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/redirect-cross-host",
+                "allow_private": true,
+                "resolve_to_loopback": [
+                    "example.test",
+                    "other.example.test"
+                ],
+                "headers": {
+                    "Authorization": "Bearer secret-token",
+                    "Cookie": "session=abc123"
+                }
+            },
+            "expected": {
+                "outcome": "ok",
+                "status": 200,
+                "final_url": "http://other.example.test:{PORT}/echo-headers",
+                "title": null,
+                "code": null,
+                "image": null,
+                "body_empty": false,
+                "echo": {
+                    "method": "GET",
+                    "has_authorization": false,
+                    "has_cookie": false,
+                    "referer": "http://example.test:{PORT}/redirect-cross-host",
+                    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:73.0) Gecko/20100101 Firefox/73.0"
+                }
+            }
+        },
+        {
+            "id": "transport-preserves-explicit-referer-across-redirect",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/redirect-hop-1",
+                "allow_private": true,
+                "resolve_to_loopback": [
+                    "example.test"
+                ],
+                "headers": {
+                    "Referer": "https://caller.example.com/page"
+                }
+            },
+            "expected": {
+                "outcome": "ok",
+                "status": 200,
+                "final_url": "http://example.test:{PORT}/echo-headers",
+                "title": null,
+                "code": null,
+                "image": null,
+                "body_empty": false,
+                "echo": {
+                    "method": "GET",
+                    "has_authorization": false,
+                    "has_cookie": false,
+                    "referer": "https://caller.example.com/page",
+                    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:73.0) Gecko/20100101 Firefox/73.0"
+                }
+            }
+        },
+        {
+            "id": "transport-enforces-max-redirs",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/redirect-loop",
+                "allow_private": true,
+                "resolve_to_loopback": [
+                    "example.test"
+                ],
+                "client_settings": {
+                    "max_redirs": 2
+                }
+            },
+            "expected": {
+                "outcome": "network_error",
+                "code": 47
+            }
+        },
+        {
+            "id": "transport-blocks-private-loopback-by-default",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://127.0.0.1:{PORT}/article",
+                "allow_private": false
+            },
+            "expected": {
+                "outcome": "blocked",
+                "reason": "non_public_address"
+            }
+        },
+        {
+            "id": "transport-aborts-binary-image-body-and-extracts-code",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/binary.png",
+                "allow_private": true,
+                "resolve_to_loopback": [
+                    "example.test"
+                ]
+            },
+            "expected": {
+                "outcome": "ok",
+                "status": 200,
+                "final_url": "http://example.test:{PORT}/binary.png",
+                "title": null,
+                "code": {
+                    "html": "<img src=\"http://example.test:{PORT}/binary.png\" />",
+                    "width": null,
+                    "height": null,
+                    "ratio": null
+                },
+                "image": "http://example.test:{PORT}/binary.png",
+                "body_empty": true,
+                "echo": null
+            }
+        },
+        {
+            "id": "transport-aborts-binary-video-body-and-extracts-code",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/clip.mp4",
+                "allow_private": true,
+                "resolve_to_loopback": [
+                    "example.test"
+                ]
+            },
+            "expected": {
+                "outcome": "ok",
+                "status": 200,
+                "final_url": "http://example.test:{PORT}/clip.mp4",
+                "title": null,
+                "code": {
+                    "html": "<video src=\"http://example.test:{PORT}/clip.mp4\" controls></video>",
+                    "width": null,
+                    "height": null,
+                    "ratio": null
+                },
+                "image": null,
+                "body_empty": true,
+                "echo": null
+            }
+        }
+    ]
+}

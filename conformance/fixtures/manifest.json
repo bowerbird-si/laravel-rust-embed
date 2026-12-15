@@ -1,0 +1,50 @@
+{
+    "format_version": 1,
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "composer/ca-bundle": "1.6.2",
+            "embed/embed": "v4.8.1",
+            "nyholm/psr7": "1.8.3",
+            "oscarotero/html-parser": "v0.1.8",
+            "psr/http-client": "1.0.3",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0",
+            "symfony/css-selector": "v7.4.26"
+        }
+    },
+    "files": [
+        {
+            "file": "adapters.json",
+            "group": "adapters",
+            "count": 32
+        },
+        {
+            "file": "extraction-core.json",
+            "group": "extraction-core",
+            "count": 18
+        },
+        {
+            "file": "functions.json",
+            "group": "functions",
+            "count": 25
+        },
+        {
+            "file": "http-transport.json",
+            "group": "http-transport",
+            "count": 8
+        },
+        {
+            "file": "oembed-and-jsonld.json",
+            "group": "oembed-and-jsonld",
+            "count": 9
+        },
+        {
+            "file": "url-policy.json",
+            "group": "url-policy",
+            "count": 47
+        }
+    ],
+    "total": 139
+}

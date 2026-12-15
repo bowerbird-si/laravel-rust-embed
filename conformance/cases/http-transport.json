@@ -1,0 +1,85 @@
+{
+    "cases": [
+        {
+            "id": "transport-basic-html-local-server",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/article",
+                "allow_private": true,
+                "resolve_to_loopback": ["example.test"]
+            }
+        },
+        {
+            "id": "transport-follows-redirect-chain-and-tracks-final-url",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/redirect-hop-1",
+                "allow_private": true,
+                "resolve_to_loopback": ["example.test"]
+            }
+        },
+        {
+            "id": "transport-strips-credentials-cross-origin",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/redirect-cross-host",
+                "allow_private": true,
+                "resolve_to_loopback": ["example.test", "other.example.test"],
+                "headers": {
+                    "Authorization": "Bearer secret-token",
+                    "Cookie": "session=abc123"
+                }
+            }
+        },
+        {
+            "id": "transport-preserves-explicit-referer-across-redirect",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/redirect-hop-1",
+                "allow_private": true,
+                "resolve_to_loopback": ["example.test"],
+                "headers": {
+                    "Referer": "https://caller.example.com/page"
+                }
+            }
+        },
+        {
+            "id": "transport-enforces-max-redirs",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/redirect-loop",
+                "allow_private": true,
+                "resolve_to_loopback": ["example.test"],
+                "client_settings": {
+                    "max_redirs": 2
+                }
+            }
+        },
+        {
+            "id": "transport-blocks-private-loopback-by-default",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://127.0.0.1:{PORT}/article",
+                "allow_private": false
+            }
+        },
+        {
+            "id": "transport-aborts-binary-image-body-and-extracts-code",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/binary.png",
+                "allow_private": true,
+                "resolve_to_loopback": ["example.test"]
+            }
+        },
+        {
+            "id": "transport-aborts-binary-video-body-and-extracts-code",
+            "kind": "http_transport",
+            "input": {
+                "url": "http://example.test:{PORT}/clip.mp4",
+                "allow_private": true,
+                "resolve_to_loopback": ["example.test"]
+            }
+        }
+    ]
+}

@@ -1,0 +1,418 @@
+{
+    "schema": 1,
+    "group": "oembed-and-jsonld",
+    "cases": [
+        {
+            "id": "oembed-json-discovery-with-query-params",
+            "kind": "extract",
+            "input": {
+                "url": "https://media.example.com/items/42",
+                "settings": {
+                    "oembed:query_parameters": {
+                        "maxwidth": "800"
+                    }
+                },
+                "record_requests": true,
+                "responses": {
+                    "https://media.example.com/items/42": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "text/html; charset=utf-8"
+                        },
+                        "body": "<!doctype html><html><head><title>HTML Title</title><link rel=\"alternate\" type=\"application/json+oembed\" href=\"https://media.example.com/oembed?url=https%3A%2F%2Fmedia.example.com%2Fitems%2F42\"></head><body></body></html>"
+                    },
+                    "https://media.example.com/oembed?url=https%3A%2F%2Fmedia.example.com%2Fitems%2F42&maxwidth=800": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json"
+                        },
+                        "body": "{\"type\":\"video\",\"version\":\"1.0\",\"title\":\"oEmbed Video\",\"description\":\"oEmbed summary\",\"author_name\":\"Jane Van Placeholder\",\"author_url\":\"https://media.example.com/jane\",\"provider_name\":\"Example Media\",\"provider_url\":\"https://media.example.com\",\"thumbnail_url\":\"https://cdn.example.com/thumb.jpg\",\"url\":\"https://media.example.com/items/42\",\"license_url\":\"https://creativecommons.org/licenses/by/4.0/\",\"pubdate\":\"2026-06-01T12:00:00Z\",\"html\":\"<iframe src=\\\"https://media.example.com/embed/42\\\" width=\\\"640\\\" height=\\\"360\\\"></iframe>\",\"width\":640,\"height\":360}"
+                    }
+                }
+            },
+            "expected": {
+                "title": "oEmbed Video",
+                "description": "oEmbed summary",
+                "url": "https://media.example.com/items/42",
+                "code": {
+                    "html": "<iframe src=\"https://media.example.com/embed/42\" width=\"640\" height=\"360\"></iframe>",
+                    "width": 640,
+                    "height": 360,
+                    "ratio": 56.25
+                },
+                "image": "https://cdn.example.com/thumb.jpg",
+                "author_name": "Jane Van Placeholder",
+                "author_url": "https://media.example.com/jane",
+                "provider_name": "Example Media",
+                "provider_url": "https://media.example.com/",
+                "favicon": "https://media.example.com/favicon.ico",
+                "icon": null,
+                "feeds": [],
+                "keywords": [],
+                "language": null,
+                "languages": [],
+                "license": "https://creativecommons.org/licenses/by/4.0/",
+                "cms": null,
+                "published_time": "2026-06-01T12:00:00Z",
+                "redirect": null,
+                "oembed_endpoint": "https://media.example.com/oembed?url=https%3A%2F%2Fmedia.example.com%2Fitems%2F42&maxwidth=800",
+                "requested_urls": [
+                    "https://media.example.com/items/42",
+                    "https://media.example.com/oembed?url=https%3A%2F%2Fmedia.example.com%2Fitems%2F42&maxwidth=800"
+                ]
+            }
+        },
+        {
+            "id": "oembed-photo-builds-img-code",
+            "kind": "extract",
+            "input": {
+                "url": "https://photos.example.com/p/7",
+                "responses": {
+                    "https://photos.example.com/p/7": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "text/html; charset=utf-8"
+                        },
+                        "body": "<!doctype html><html><head><link rel=\"alternate\" type=\"application/json+oembed\" href=\"https://photos.example.com/oembed.json\"></head><body></body></html>"
+                    },
+                    "https://photos.example.com/oembed.json": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json"
+                        },
+                        "body": "{\"type\":\"photo\",\"title\":\"Sunset\",\"url\":\"https://cdn.example.com/sunset.jpg\",\"width\":1200,\"height\":800}"
+                    }
+                }
+            },
+            "expected": {
+                "title": "Sunset",
+                "description": null,
+                "url": "https://cdn.example.com/sunset.jpg",
+                "code": {
+                    "html": "<img src=\"https://cdn.example.com/sunset.jpg\" alt=\"Sunset\" width=\"1200\" height=\"800\" />",
+                    "width": 1200,
+                    "height": 800,
+                    "ratio": 66.667
+                },
+                "image": null,
+                "author_name": null,
+                "author_url": null,
+                "provider_name": "Example",
+                "provider_url": "https://photos.example.com",
+                "favicon": "https://photos.example.com/favicon.ico",
+                "icon": null,
+                "feeds": [],
+                "keywords": [],
+                "language": null,
+                "languages": [],
+                "license": null,
+                "cms": null,
+                "published_time": null,
+                "redirect": null,
+                "oembed_endpoint": "https://photos.example.com/oembed.json"
+            }
+        },
+        {
+            "id": "oembed-xml-cdata-and-doctype-stripped",
+            "kind": "extract",
+            "input": {
+                "url": "https://xml.example.com/item/9",
+                "responses": {
+                    "https://xml.example.com/item/9": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "text/html; charset=utf-8"
+                        },
+                        "body": "<!doctype html><html><head><link rel=\"alternate\" type=\"text/xml+oembed\" href=\"https://xml.example.com/oembed.xml\"></head><body></body></html>"
+                    },
+                    "https://xml.example.com/oembed.xml": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "text/xml"
+                        },
+                        "body": "<!DOCTYPE oembed><oembed><type>rich</type><title>XML Title</title><author_name>XML Author</author_name><html><![CDATA[<iframe src=\"https://xml.example.com/e/9\"></iframe>]]></html><width>500</width><height>300</height></oembed>"
+                    }
+                }
+            },
+            "expected": {
+                "title": "XML Title",
+                "description": null,
+                "url": "https://xml.example.com/item/9",
+                "code": {
+                    "html": "<iframe src=\"https://xml.example.com/e/9\"></iframe>",
+                    "width": 500,
+                    "height": 300,
+                    "ratio": 60
+                },
+                "image": null,
+                "author_name": "XML Author",
+                "author_url": null,
+                "provider_name": "Example",
+                "provider_url": "https://xml.example.com",
+                "favicon": "https://xml.example.com/favicon.ico",
+                "icon": null,
+                "feeds": [],
+                "keywords": [],
+                "language": null,
+                "languages": [],
+                "license": null,
+                "cms": null,
+                "published_time": null,
+                "redirect": null,
+                "oembed_endpoint": "https://xml.example.com/oembed.xml"
+            }
+        },
+        {
+            "id": "oembed-xml-entity-doctype-rejected",
+            "kind": "extract",
+            "input": {
+                "url": "https://xml.example.com/item/10",
+                "responses": {
+                    "https://xml.example.com/item/10": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "text/html; charset=utf-8"
+                        },
+                        "body": "<!doctype html><html><head><title>Safe Page Title</title><link rel=\"alternate\" type=\"text/xml+oembed\" href=\"https://xml.example.com/oembed-entity.xml\"></head><body></body></html>"
+                    },
+                    "https://xml.example.com/oembed-entity.xml": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "text/xml"
+                        },
+                        "body": "<!DOCTYPE oembed [<!ENTITY xxe \"blocked\">]><oembed><type>rich</type><title>&xxe;</title></oembed>"
+                    }
+                }
+            },
+            "expected": {
+                "title": "Safe Page Title",
+                "description": null,
+                "url": "https://xml.example.com/item/10",
+                "code": null,
+                "image": null,
+                "author_name": null,
+                "author_url": null,
+                "provider_name": "Example",
+                "provider_url": "https://xml.example.com",
+                "favicon": "https://xml.example.com/favicon.ico",
+                "icon": null,
+                "feeds": [],
+                "keywords": [],
+                "language": null,
+                "languages": [],
+                "license": null,
+                "cms": null,
+                "published_time": null,
+                "redirect": null,
+                "oembed_endpoint": "https://xml.example.com/oembed-entity.xml"
+            }
+        },
+        {
+            "id": "oembed-blocked-private-endpoint-ignored",
+            "kind": "extract",
+            "input": {
+                "url": "https://example.com/ssrf-oembed",
+                "responses": {
+                    "https://example.com/ssrf-oembed": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "text/html; charset=utf-8"
+                        },
+                        "body": "<!doctype html><html><head><title>Safe Fallback Title</title><link rel=\"alternate\" type=\"application/json+oembed\" href=\"http://127.0.0.1/internal-oembed\"></head><body></body></html>"
+                    }
+                }
+            },
+            "expected": {
+                "title": "Safe Fallback Title",
+                "description": null,
+                "url": "https://example.com/ssrf-oembed",
+                "code": null,
+                "image": null,
+                "author_name": null,
+                "author_url": null,
+                "provider_name": "Example",
+                "provider_url": "https://example.com",
+                "favicon": "https://example.com/favicon.ico",
+                "icon": null,
+                "feeds": [],
+                "keywords": [],
+                "language": null,
+                "languages": [],
+                "license": null,
+                "cms": null,
+                "published_time": null,
+                "redirect": null,
+                "oembed_endpoint": "http://127.0.0.1/internal-oembed"
+            }
+        },
+        {
+            "id": "oembed-provider-registry-fallback",
+            "kind": "extract",
+            "input": {
+                "url": "https://vimeo.com/123456789",
+                "record_requests": true,
+                "responses": {
+                    "https://vimeo.com/123456789": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "text/html; charset=utf-8"
+                        },
+                        "body": "<!doctype html><html><head><title>Vimeo Page</title></head><body></body></html>"
+                    },
+                    "https://vimeo.com/api/oembed.json?url=https%3A%2F%2Fvimeo.com%2F123456789&format=json": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "application/json"
+                        },
+                        "body": "{\"type\":\"video\",\"title\":\"Registry Vimeo\",\"provider_name\":\"Vimeo\",\"provider_url\":\"https://vimeo.com/\",\"thumbnail_url\":\"https://i.vimeocdn.com/video/123-abc_295x166.jpg\",\"html\":\"<iframe src=\\\"https://player.vimeo.com/video/123456789\\\"></iframe>\",\"width\":640,\"height\":360}"
+                    }
+                }
+            },
+            "expected": {
+                "title": "Registry Vimeo",
+                "description": null,
+                "url": "https://vimeo.com/123456789",
+                "code": {
+                    "html": "<iframe src=\"https://player.vimeo.com/video/123456789\"></iframe>",
+                    "width": 640,
+                    "height": 360,
+                    "ratio": 56.25
+                },
+                "image": "https://i.vimeocdn.com/video/123-abc.jpg",
+                "author_name": null,
+                "author_url": null,
+                "provider_name": "Vimeo",
+                "provider_url": "https://vimeo.com/",
+                "favicon": "https://vimeo.com/favicon.ico",
+                "icon": null,
+                "feeds": [],
+                "keywords": [],
+                "language": null,
+                "languages": [],
+                "license": null,
+                "cms": null,
+                "published_time": null,
+                "redirect": null,
+                "oembed_endpoint": "https://vimeo.com/api/oembed.json?url=https%3A%2F%2Fvimeo.com%2F123456789&format=json",
+                "requested_urls": [
+                    "https://vimeo.com/123456789",
+                    "https://vimeo.com/api/oembed.json?url=https%3A%2F%2Fvimeo.com%2F123456789&format=json"
+                ]
+            }
+        },
+        {
+            "id": "jsonld-schema-org-graph-and-main-entity",
+            "kind": "extract",
+            "input": {
+                "url": "https://news.example.com/articles/jsonld",
+                "responses": {
+                    "https://news.example.com/articles/jsonld": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "text/html; charset=utf-8"
+                        },
+                        "body": "<!doctype html><html><head><title>JSON-LD Article</title><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"name\":\"Org\",\"description\":\"Wrong org description\"}</script><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"NewsArticle\",\"mainEntityOfPage\":{\"@id\":\"https://news.example.com/articles/jsonld\"},\"description\":\"Article JSON-LD description\",\"datePublished\":\"2026-04-01T08:15:00Z\",\"inLanguage\":\"en-GB\",\"keywords\":[\"alpha\",\"beta, gamma\"],\"image\":{\"@type\":\"ImageObject\",\"url\":\"https://cdn.example.com/ld-image.png\"}}]}</script></head><body></body></html>"
+                    }
+                }
+            },
+            "expected": {
+                "title": "JSON-LD Article",
+                "description": "Wrong org description",
+                "url": "https://news.example.com/articles/jsonld",
+                "code": null,
+                "image": null,
+                "author_name": null,
+                "author_url": null,
+                "provider_name": "Example",
+                "provider_url": "https://news.example.com",
+                "favicon": "https://news.example.com/favicon.ico",
+                "icon": null,
+                "feeds": [],
+                "keywords": [],
+                "language": null,
+                "languages": [],
+                "license": null,
+                "cms": null,
+                "published_time": null,
+                "redirect": null,
+                "oembed_endpoint": null
+            }
+        },
+        {
+            "id": "jsonld-remote-non-schema-context-refused",
+            "kind": "extract",
+            "input": {
+                "url": "https://example.com/remote-context",
+                "responses": {
+                    "https://example.com/remote-context": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "text/html; charset=utf-8"
+                        },
+                        "body": "<!doctype html><html><head><title>Remote Context</title><script type=\"application/ld+json\">{\"@context\":\"https://evil.example.test/context.jsonld\",\"description\":\"Should not be expanded\"}</script></head><body></body></html>"
+                    }
+                }
+            },
+            "expected": {
+                "title": "Remote Context",
+                "description": null,
+                "url": "https://example.com/remote-context",
+                "code": null,
+                "image": null,
+                "author_name": null,
+                "author_url": null,
+                "provider_name": "Example",
+                "provider_url": "https://example.com",
+                "favicon": "https://example.com/favicon.ico",
+                "icon": null,
+                "feeds": [],
+                "keywords": [],
+                "language": null,
+                "languages": [],
+                "license": null,
+                "cms": null,
+                "published_time": null,
+                "redirect": null,
+                "oembed_endpoint": null
+            }
+        },
+        {
+            "id": "jsonld-inline-context-and-googleapis-schema",
+            "kind": "extract",
+            "input": {
+                "url": "https://example.com/inline-ld",
+                "responses": {
+                    "https://example.com/inline-ld": {
+                        "status": 200,
+                        "headers": {
+                            "Content-Type": "text/html; charset=utf-8"
+                        },
+                        "body": "<!doctype html><html><head><title>Inline LD</title><script type=\"application/ld+json\">{\"@context\":[\"https://schema.googleapis.com/docs/jsonldcontext.jsonld\",{\"summary\":\"http://schema.org/description\"}],\"summary\":\"Expanded via alias\",\"pagePublished\":\"2026-02-14T00:00:00Z\"}</script></head><body></body></html>"
+                    }
+                }
+            },
+            "expected": {
+                "title": "Inline LD",
+                "description": "Expanded via alias",
+                "url": "https://example.com/inline-ld",
+                "code": null,
+                "image": null,
+                "author_name": null,
+                "author_url": null,
+                "provider_name": "Example",
+                "provider_url": "https://example.com",
+                "favicon": "https://example.com/favicon.ico",
+                "icon": null,
+                "feeds": [],
+                "keywords": [],
+                "language": null,
+                "languages": [],
+                "license": null,
+                "cms": null,
+                "published_time": "2026-02-14T00:00:00Z",
+                "redirect": null,
+                "oembed_endpoint": null
+            }
+        }
+    ]
+}

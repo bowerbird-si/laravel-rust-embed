@@ -1,0 +1,515 @@
+{
+    "cases": [
+        {
+            "id": "adapter-youtube-timestamps-and-maxres",
+            "kind": "extract",
+            "input": {
+                "url": "https://www.youtube.com/watch?v=abc123XYZ00&t=1m30s&end=200",
+                "responses": {
+                    "https://www.youtube.com/watch?v=abc123XYZ00&t=1m30s&end=200": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>YT Video</title><meta property=\"og:image\" content=\"https://i.ytimg.com/vi/abc123XYZ00/maxresdefault.jpg\"><link rel=\"alternate\" type=\"application/json+oembed\" href=\"https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dabc123XYZ00&format=json\"></head><body></body></html>"
+                    },
+                    "https://www.youtube.com/oembed?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dabc123XYZ00&format=json": {
+                        "status": 200,
+                        "headers": { "Content-Type": "application/json" },
+                        "body": "{\"type\":\"video\",\"title\":\"Demo Clip\",\"author_name\":\"Demo Channel\",\"provider_name\":\"YouTube\",\"thumbnail_url\":\"https://i.ytimg.com/vi/abc123XYZ00/hqdefault.jpg\",\"html\":\"<iframe width=\\\"200\\\" height=\\\"113\\\" src=\\\"https://www.youtube.com/embed/abc123XYZ00?feature=oembed\\\"></iframe>\",\"width\":200,\"height\":113}"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-youtube-channel-feed",
+            "kind": "extract",
+            "input": {
+                "url": "https://www.youtube.com/channel/UCExampleChannel01",
+                "responses": {
+                    "https://www.youtube.com/channel/UCExampleChannel01": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Channel</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-vimeo-fullsize-thumbnail",
+            "kind": "extract",
+            "input": {
+                "url": "https://vimeo.com/987654321",
+                "responses": {
+                    "https://vimeo.com/987654321": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Vimeo Clip</title><meta property=\"og:image\" content=\"https://i.vimeocdn.com/video/456789-abcdef_640x360.jpg\"></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-twitter-x-login-redirect-oembed",
+            "kind": "extract",
+            "input": {
+                "url": "https://x.com/exampleuser/status/1234567890123456789",
+                "responses": {
+                    "https://x.com/exampleuser/status/1234567890123456789": {
+                        "status": 200,
+                        "final_url": "https://x.com/i/flow/login",
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Log in to X</title></head><body></body></html>"
+                    },
+                    "https://publish.twitter.com/oembed?url=https%3A%2F%2Fx.com%2Fexampleuser%2Fstatus%2F1234567890123456789&format=json": {
+                        "status": 200,
+                        "headers": { "Content-Type": "application/json" },
+                        "body": "{\"author_name\":\"Jane Van Placeholder\",\"author_url\":\"https://twitter.com/exampleuser\",\"html\":\"<blockquote class=\\\"twitter-tweet\\\"><p>Hello X</p></blockquote>\",\"width\":550}"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-twitter-api-v2-with-token",
+            "kind": "extract",
+            "input": {
+                "url": "https://twitter.com/exampleuser/status/999888777",
+                "settings": { "twitter:token": "test-bearer-token" },
+                "responses": {
+                    "https://twitter.com/exampleuser/status/999888777": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Twitter</title></head><body></body></html>"
+                    },
+                    "https://api.twitter.com/2/tweets/999888777?expansions=author_id,attachments.media_keys&tweet.fields=created_at&media.fields=preview_image_url,url&user.fields=id,name": {
+                        "status": 200,
+                        "headers": { "Content-Type": "application/json" },
+                        "body": "{\"data\":{\"id\":\"999888777\",\"text\":\"Tweet body text\",\"created_at\":\"2026-03-10T15:00:00Z\"},\"includes\":{\"users\":[{\"id\":\"1\",\"name\":\"Jane Van Placeholder\",\"username\":\"exampleuser\"}],\"media\":[{\"url\":\"https://pbs.example.com/media/1.jpg\"}]}}"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-facebook-video-and-title",
+            "kind": "extract",
+            "input": {
+                "url": "https://www.facebook.com/login/?next=https%3A%2F%2Fwww.facebook.com%2Fexamplepage%2Fvideos%2F12345%2F",
+                "settings": { "facebook:token": "fb-test-token" },
+                "responses": {
+                    "https://www.facebook.com/login/?next=https%3A%2F%2Fwww.facebook.com%2Fexamplepage%2Fvideos%2F12345%2F": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Head FB Title</title><meta property=\"og:title\" content=\"Ignored OG Title\"></head><body></body></html>"
+                    },
+                    "https://graph.facebook.com/v25.0/oembed_video?url=https%3A%2F%2Fwww.facebook.com%2Fexamplepage%2Fvideos%2F12345%2F&format=json&access_token=fb-test-token": {
+                        "status": 200,
+                        "headers": { "Content-Type": "application/json" },
+                        "body": "{\"author_name\":\"Example Page\",\"provider_name\":\"Facebook\",\"html\":\"<div class=\\\"fb-video\\\"></div>\",\"width\":500}"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-instagram-oembed-login-fallback",
+            "kind": "extract",
+            "input": {
+                "url": "https://www.instagram.com/p/ABC123/",
+                "settings": { "instagram:token": "ig-test-token" },
+                "responses": {
+                    "https://www.instagram.com/p/ABC123/": {
+                        "status": 200,
+                        "final_url": "https://www.instagram.com/accounts/login/",
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Login</title></head><body></body></html>"
+                    },
+                    "https://graph.facebook.com/v25.0/instagram_oembed?url=https%3A%2F%2Fwww.instagram.com%2Fp%2FABC123%2F&format=json&access_token=ig-test-token": {
+                        "status": 200,
+                        "headers": { "Content-Type": "application/json" },
+                        "body": "{\"title\":\"IG Photo\",\"author_name\":\"exampleig\",\"provider_name\":\"Instagram\",\"html\":\"<blockquote class=\\\"instagram-media\\\"></blockquote>\",\"width\":658}"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-twitch-video-with-parent",
+            "kind": "extract",
+            "input": {
+                "url": "https://www.twitch.tv/videos/123456789",
+                "settings": { "twitch:parent": "app.example.com" },
+                "responses": {
+                    "https://www.twitch.tv/videos/123456789": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Twitch VOD</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-twitch-clip-with-parent",
+            "kind": "extract",
+            "input": {
+                "url": "https://clips.twitch.tv/ExampleClipSlug-123",
+                "settings": { "twitch:parent": "app.example.com" },
+                "responses": {
+                    "https://clips.twitch.tv/ExampleClipSlug-123": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Twitch Clip</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-twitch-channel-without-parent",
+            "kind": "extract",
+            "input": {
+                "url": "https://www.twitch.tv/examplechannel",
+                "responses": {
+                    "https://www.twitch.tv/examplechannel": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Twitch Channel</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-kick-channel-iframe",
+            "kind": "extract",
+            "input": {
+                "url": "https://kick.com/example-streamer",
+                "responses": {
+                    "https://kick.com/example-streamer": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Kick Channel</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-kick-vod-api",
+            "kind": "extract",
+            "input": {
+                "url": "https://kick.com/example-streamer/videos/11111111-2222-3333-4444-555555555555",
+                "responses": {
+                    "https://kick.com/example-streamer/videos/11111111-2222-3333-4444-555555555555": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Kick</title></head><body></body></html>"
+                    },
+                    "https://kick.com/api/v1/video/11111111-2222-3333-4444-555555555555": {
+                        "status": 200,
+                        "headers": { "Content-Type": "application/json" },
+                        "body": "{\"livestream\":{\"session_title\":\"Kick Stream Session\",\"channel\":{\"user\":{\"username\":\"example-streamer\"}}}}"
+                    },
+                    "https://kick.com/api/v2/channels/example-streamer/videos": {
+                        "status": 200,
+                        "headers": { "Content-Type": "application/json" },
+                        "body": "[{\"video\":{\"uuid\":\"11111111-2222-3333-4444-555555555555\"},\"thumbnail\":{\"src\":\"https://cdn.example.com/kick-thumb.jpg\"}}]"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-github-geojson",
+            "kind": "extract",
+            "input": {
+                "url": "https://github.com/acme/maps/blob/main/data/world.geojson",
+                "responses": {
+                    "https://github.com/acme/maps/blob/main/data/world.geojson": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>world.geojson</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-github-stl",
+            "kind": "extract",
+            "input": {
+                "url": "https://github.com/acme/models/blob/main/part.stl",
+                "responses": {
+                    "https://github.com/acme/models/blob/main/part.stl": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>part.stl</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-gist-api",
+            "kind": "extract",
+            "input": {
+                "url": "https://gist.github.com/janeplaceholder/abcdef0123456789",
+                "responses": {
+                    "https://gist.github.com/janeplaceholder/abcdef0123456789": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Demo Gist</title></head><body></body></html>"
+                    },
+                    "https://gist.github.com/janeplaceholder/abcdef0123456789.json": {
+                        "status": 200,
+                        "headers": { "Content-Type": "application/json" },
+                        "body": "{\"owner\":\"janeplaceholder\",\"created_at\":\"2026-01-20T09:00:00Z\",\"stylesheet\":\"https://gist.example.com/embed.css\",\"div\":\"<div class=\\\"gist\\\">code</div>\"}"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-wikipedia-api",
+            "kind": "extract",
+            "input": {
+                "url": "https://en.wikipedia.org/wiki/Rust_programming",
+                "responses": {
+                    "https://en.wikipedia.org/wiki/Rust_programming": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>HTML Wiki Title</title></head><body></body></html>"
+                    },
+                    "https://en.wikipedia.org/w/api.php?action=query&format=json&continue=&titles=Rust_programming&prop=extracts&exchars=1000": {
+                        "status": 200,
+                        "headers": { "Content-Type": "application/json" },
+                        "body": "{\"query\":{\"pages\":{\"42\":{\"title\":\"Rust programming\",\"extract\":\"<p>Rust is a systems language.</p>\"}}}}"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-archive-api-and-embed",
+            "kind": "extract",
+            "input": {
+                "url": "https://archive.org/details/example-item",
+                "responses": {
+                    "https://archive.org/details/example-item": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Archive HTML</title></head><body></body></html>"
+                    },
+                    "https://archive.org/details/example-item?output=json": {
+                        "status": 200,
+                        "headers": { "Content-Type": "application/json" },
+                        "body": "{\"metadata\":{\"title\":\"Archived Recording\",\"extract\":\"Summary from archive\",\"creator\":\"Archive Creator\",\"publicdate\":\"2025-11-01 10:00:00\"}}"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-flickr-photos-fallback",
+            "kind": "extract",
+            "input": {
+                "url": "https://www.flickr.com/photos/janeplaceholder/1234567890",
+                "responses": {
+                    "https://www.flickr.com/photos/janeplaceholder/1234567890": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Flickr Photo</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-pinterest-pin-fallback",
+            "kind": "extract",
+            "input": {
+                "url": "https://www.pinterest.com/pin/123456789/",
+                "responses": {
+                    "https://www.pinterest.com/pin/123456789/": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Pin</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-slides-embed-fallback",
+            "kind": "extract",
+            "input": {
+                "url": "https://slides.com/janeplaceholder/deck",
+                "responses": {
+                    "https://slides.com/janeplaceholder/deck": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Deck</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-bandcamp-provider-name",
+            "kind": "extract",
+            "input": {
+                "url": "https://artist.bandcamp.com/album/sample-lp",
+                "responses": {
+                    "https://artist.bandcamp.com/album/sample-lp": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Sample LP</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-google-drive-file-preview",
+            "kind": "extract",
+            "input": {
+                "url": "https://drive.google.com/file/u/0/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing",
+                "responses": {
+                    "https://drive.google.com/file/u/0/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Shared PDF</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-google-drive-open-and-404-suppressed",
+            "kind": "extract",
+            "input": {
+                "url": "https://drive.google.com/open?id=1AbCdEfGhIjKlMnOpQrStUvWxYz",
+                "responses": {
+                    "https://drive.google.com/open?id=1AbCdEfGhIjKlMnOpQrStUvWxYz": {
+                        "status": 404,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Not Found</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-cadenaser-audio-widget",
+            "kind": "extract",
+            "input": {
+                "url": "https://play.cadenaser.com/audio/1234567890/",
+                "responses": {
+                    "https://play.cadenaser.com/audio/1234567890/": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Audio Clip</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-ideone-script-embed",
+            "kind": "extract",
+            "input": {
+                "url": "https://ideone.com/AbCdEf",
+                "responses": {
+                    "https://ideone.com/AbCdEf": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Ideone Snippet</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-snipplr-embed",
+            "kind": "extract",
+            "input": {
+                "url": "https://snipplr.com/view/98765/example-snippet",
+                "responses": {
+                    "https://snipplr.com/view/98765/example-snippet": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Snipplr</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-imageshack-api",
+            "kind": "extract",
+            "input": {
+                "url": "https://imageshack.com/i/pmSampleId1j",
+                "responses": {
+                    "https://imageshack.com/i/pmSampleId1j": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>ImageShack HTML</title></head><body></body></html>"
+                    },
+                    "https://api.imageshack.com/v2/images/pmSampleId1j": {
+                        "status": 200,
+                        "headers": { "Content-Type": "application/json" },
+                        "body": "{\"result\":{\"title\":\"Sample Photo\",\"description\":\"API photo desc\",\"owner\":{\"username\":\"janeplaceholder\"},\"direct_link\":\"https://imagizer.example.com/sample.jpg\",\"creation_date\":1700000000}}"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-bilibili-bv-video",
+            "kind": "extract",
+            "input": {
+                "url": "https://www.bilibili.com/video/BV1xx411c7mD/",
+                "responses": {
+                    "https://www.bilibili.com/video/BV1xx411c7mD/": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Bilibili Demo</title><meta name=\"description\" content=\"Normal description\"></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-bilibili-error-page-and-template-filtered",
+            "kind": "extract",
+            "input": {
+                "url": "https://www.bilibili.com/video/av170001",
+                "responses": {
+                    "https://www.bilibili.com/video/av170001": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>视频去哪了呢 - bilibili</title><meta name=\"description\" content=\"Placeholder {$0}\"><meta property=\"og:image\" content=\"https://cdn.example.com/err.jpg\"></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-youku-video",
+            "kind": "extract",
+            "input": {
+                "url": "https://v.youku.com/v_show/id_XMTIzNDU2Nzg5MA==.html",
+                "responses": {
+                    "https://v.youku.com/v_show/id_XMTIzNDU2Nzg5MA==.html": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Youku Video</title></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-netease-fragment-normalized-and-author",
+            "kind": "extract",
+            "input": {
+                "url": "https://music.163.com/#/song?id=123456",
+                "record_requests": true,
+                "responses": {
+                    "https://music.163.com/song?id=123456": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Sample Song</title><meta name=\"description\" content=\"歌曲名，由 示例歌手 演唱，收录于专辑。\"></head><body></body></html>"
+                    }
+                }
+            }
+        },
+        {
+            "id": "adapter-tencent-video-cover",
+            "kind": "extract",
+            "input": {
+                "url": "https://v.qq.com/x/cover/mzc00200abc1234/d0123456789.html",
+                "responses": {
+                    "https://v.qq.com/x/cover/mzc00200abc1234/d0123456789.html": {
+                        "status": 200,
+                        "headers": { "Content-Type": "text/html; charset=utf-8" },
+                        "body": "<!doctype html><html><head><title>Tencent Clip</title></head><body></body></html>"
+                    }
+                }
+            }
+        }
+    ]
+}
