@@ -5,27 +5,27 @@ Install `laravel-rust-embed`, register `EmbedServiceProvider`, and extract link-
 ## Requirements
 
 - Rust 1.99 or newer (edition 2024)
-- `laravel-rust` 0.3 (only required for the adapter crate; `laravel-rust-embed-core` has no framework dependency)
+- `laravel-rust` 0.7 (only required for the adapter crate; `laravel-rust-embed-core` has no framework dependency)
 
 ## Installation
 
 For a Laravel for Rust application, add `laravel-rust-embed`:
 
 ```bash
-cargo add --git https://github.com/bowerbird-si/laravel-rust-embed laravel-rust-embed
+cargo add laravel-rust-embed
 ```
 
 Or in `Cargo.toml`:
 
 ```toml
 [dependencies]
-laravel-rust-embed = { git = "https://github.com/bowerbird-si/laravel-rust-embed" }
+laravel-rust-embed = "0.1"
 ```
 
 If you only want the framework-free extractor and SSRF-safe client, depend on `laravel-rust-embed-core`:
 
 ```bash
-cargo add --git https://github.com/bowerbird-si/laravel-rust-embed laravel-rust-embed-core
+cargo add laravel-rust-embed-core
 ```
 
 ## Register the service provider

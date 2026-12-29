@@ -977,3 +977,32 @@ async fn http_transport_matches_php_fixtures() {
         }
     }
 }
+
+#[test]
+fn document_text_uses_html_tree_rules() {
+    for (tag, html, expected) in [
+        ("td", "<table><tr><td>x</th>z</table>", "xz"),
+        ("p", "<p><!-- a &amp; b &#65; --></p>", ""),
+        ("svg", "<svg><![CDATA[ &amp; <b> ]]></svg>", " &amp; <b> "),
+        ("noscript", "<noscript> x</noscript>y", " x"),
+        ("pre", "<pre><caption>\n</caption></pre>", "\n"),
+        ("caption", "<table><caption>c<th>x</th></table>", "c"),
+    ] {
+        let doc =
+            laravel_rust_embed_core::Document::from_html(html, Url::parse("https://example.com/").unwrap());
+        assert_eq!(doc.select_css(tag).get(None).as_deref(), Some(expected), "{tag}");
+    }
+}
+
+#[test]
+fn repeated_metadata() {
+    use laravel_rust_embed_core::{Document, Metas};
+    for n in [1000, 2000, 4000] {
+        let start = std::time::Instant::now();
+        let base = Url::parse("https://example.com/").unwrap();
+        let doc = Document::from_html(&"<meta name=tag content=example>".repeat(n), base.clone());
+        let metas = Metas::from_document(&doc, base);
+        assert_eq!(metas.get(&["tag"]).unwrap().len(), n);
+        eprintln!("{n} entries in {:?}", start.elapsed());
+    }
+}

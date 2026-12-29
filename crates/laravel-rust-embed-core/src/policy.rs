@@ -264,9 +264,10 @@ impl UrlPolicy {
         } else {
             let ascii = to_ascii_host(host)?;
             let resolved = self.resolver.resolve(&ascii).await?;
+            let mut seen = std::collections::HashSet::with_capacity(resolved.len());
             let mut deduped = Vec::with_capacity(resolved.len());
             for ip in resolved {
-                if !deduped.contains(&ip) {
+                if seen.insert(ip) {
                     deduped.push(ip);
                 }
             }
@@ -291,6 +292,16 @@ impl UrlPolicy {
         }
 
         let parsed = Url::parse(raw_url).map_err(|_| EmbedError::blocked(BlockReason::Host))?;
+        // The HTTP client dials literal addresses directly, without calling the resolver.
+        let literal = match parsed.host() {
+            Some(url::Host::Ipv4(ip)) => Some(IpAddr::V4(ip)),
+            Some(url::Host::Ipv6(ip)) => Some(IpAddr::V6(ip)),
+            Some(url::Host::Domain(_)) => None,
+            None => return Err(EmbedError::blocked(BlockReason::Host)),
+        };
+        if literal.is_some_and(|ip| !ips.contains(&ip)) {
+            return Err(EmbedError::blocked(BlockReason::Host));
+        }
         Ok(ValidatedTarget {
             url: parsed,
             lookup_host,

@@ -1,6 +1,6 @@
-tagline = "Rust port of embed/embed v4.8.1: SSRF-safe link-preview and metadata extraction for Laravel for Rust."
+tagline = "Rust port of embed/embed v4.8.1: SSRF-safe link-preview and metadata extraction for Laravel for Rust 0.7."
 lead = "Extracts titles, descriptions, images, favicons, feeds, OpenGraph, Twitter Cards, JSON-LD, oEmbed, and 24 provider adapters with SSRF-safe fetching, IP pinning, and bounded parsing by default. Ships a framework-free core crate and a testing fake, verified against 139 PHP fixtures."
-install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-embed laravel-rust-embed"
+install = "cargo add laravel-rust-embed"
 
 [[feature]]
 title = "Full metadata extraction"

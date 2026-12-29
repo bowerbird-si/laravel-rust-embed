@@ -21,7 +21,7 @@ Link-preview extraction treats every input URL, DNS answer, HTTP redirect, respo
 ## Resource and parser bounds
 
 - **Finite timeouts:** `connect_timeout` defaults to `10s` and total `timeout` defaults to `10s`.
-- **Response size cap:** Responses with `Content-Length` exceeding `max_response_bytes` (default `5,000,000` bytes) are rejected immediately; streamed bodies are cut off as soon as the limit is exceeded.
+- **Response size cap:** Responses with `Content-Length` exceeding `max_response_bytes` (default `5,000,000` bytes) are rejected immediately; streamed bodies return `EmbedError::ResponseTooLarge` when decoded bytes exceed the limit.
 - **Binary body abort:** Non-text / non-HTML / non-XML / non-JSON responses are aborted after reading headers so media downloads cannot exhaust memory.
 - **Bounded HTML, XML, and JSON-LD parsing:** XML oEmbed parsing uses `quick-xml` without external entity resolution or DTD entity expansion. JSON-LD expansion enforces `MAX_JSONLD_DEPTH = 64` and `MAX_JSONLD_NODES = 10_000`.
 - **Linear-time provider matching:** The built-in 392-endpoint oEmbed registry uses linear-time glob matching rather than backtracking regular expressions.

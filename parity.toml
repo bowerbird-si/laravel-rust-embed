@@ -35,7 +35,7 @@ source = "self"
 
 [parity]
 level = "full"
-verified = 2026-12-15
+verified = 2026-12-29
 
 # ---------------------------------------------------------------------------
 # Core entrypoints, factory and models
@@ -122,9 +122,11 @@ tests = [
 [[ability]]
 id = "document.html_parsing"
 upstream = "Document HTML parsing, charset detection, <br> handling, CSS/DOM selection and node removal"
-status = "covered"
+status = "diverged"
+reason = "Rust uses html5ever. SVG CDATA retains literal entity references, and a table header closes an open caption."
 core = true
 tests = [
+  "crates/laravel-rust-embed-core/tests/conformance.rs::document_text_uses_html_tree_rules",
   "crates/laravel-rust-embed-core/tests/conformance.rs::extraction_core_matches_php_fixtures",
   "conformance/fixtures/extraction-core.json#document-css-query-and-remove",
   "conformance/fixtures/extraction-core.json#extract-iso-8859-1-charset-from-meta",
@@ -424,9 +426,11 @@ tests = [
 [[ability]]
 id = "http.ssrf_redirect_and_pinning"
 upstream = "Http\\CurlDispatcher (IP pinning against DNS rebinding, per-hop redirect validation, max_redirs, cross-origin credential stripping, timeout/size/binary caps)"
-status = "covered"
+status = "diverged"
+reason = "The client returns a size error instead of extracting a partial preview from an oversized response."
 core = true
 tests = [
+  "crates/laravel-rust-embed-core/tests/security.rs::request_budget_includes_resolution",
   "crates/laravel-rust-embed-core/tests/conformance.rs::http_transport_matches_php_fixtures",
   "crates/laravel-rust-embed-core/tests/security.rs::dns_rebinding_resolver_is_only_called_once_per_hop",
   "crates/laravel-rust-embed-core/tests/security.rs::redirect_hop_to_private_ip_is_blocked",

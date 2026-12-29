@@ -143,6 +143,12 @@ async fn dns_rebinding_resolver_is_only_called_once_per_hop() {
 
 #[tokio::test]
 async fn response_body_is_capped_at_max_response_bytes() {
+    for length in ["Content-Length: 65536\r\n", ""] {
+        check_response_limit(length).await;
+    }
+}
+
+async fn check_response_limit(length: &'static str) {
     let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
     let port = listener.local_addr().expect("addr").port();
 
@@ -152,8 +158,7 @@ async fn response_body_is_capped_at_max_response_bytes() {
             let _ = sock.read(&mut buf).await;
             let payload = "A".repeat(64 * 1024);
             let resp = format!(
-                "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{payload}",
-                payload.len()
+                "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n{length}Connection: close\r\n\r\n{payload}"
             );
             let _ = sock.write_all(resp.as_bytes()).await;
             let _ = sock.shutdown().await;
@@ -171,8 +176,8 @@ async fn response_body_is_capped_at_max_response_bytes() {
     let resp = client
         .send(HttpRequest::get(format!("http://cap.example.test:{port}/")))
         .await
-        .expect("bounded response");
-    assert_eq!(resp.body.len(), 1024);
+        .expect_err("oversized response");
+    assert!(matches!(resp, EmbedError::ResponseTooLarge { limit: 1024 }));
 }
 
 #[tokio::test]
@@ -296,4 +301,42 @@ fn oembed_xml_rejects_entity_expansion_and_doctype_subsets() {
     );
     assert_eq!(ok.get("title").and_then(Value::as_str), Some("Safe & Sound"));
     assert_eq!(ok.get("html").and_then(Value::as_str), Some("<iframe></iframe>"));
+}
+
+#[tokio::test]
+async fn request_budget_includes_resolution() {
+    struct WaitingResolver;
+    impl laravel_rust_embed_core::DnsResolver for WaitingResolver {
+        fn resolve<'a>(
+            &'a self,
+            _: &'a str,
+        ) -> std::pin::Pin<Box<dyn Future<Output = Result<Vec<std::net::IpAddr>, EmbedError>> + Send + 'a>>
+        {
+            Box::pin(std::future::pending())
+        }
+    }
+    let policy = UrlPolicy::default().with_dns_resolver(Arc::new(WaitingResolver));
+    let client = SafeHttpClient::new(
+        HttpClientConfig::default()
+            .with_url_policy(policy)
+            .with_timeout(Duration::from_millis(20)),
+    );
+    let result = tokio::time::timeout(
+        Duration::from_secs(2),
+        client.send(HttpRequest::get("https://news.example.com/")),
+    )
+    .await
+    .expect("request must finish");
+    assert!(matches!(result, Err(EmbedError::Timeout { .. })));
+}
+
+#[tokio::test]
+async fn validated_addresses_preserve_resolver_order() {
+    let policy =
+        UrlPolicy::default().with_resolver(|_| ["8.8.8.8", "1.1.1.1", "8.8.8.8"].map(str::to_owned).to_vec());
+    let target = policy.validate("https://news.example.com/").await.unwrap();
+    let addresses: Vec<_> = target.ips.iter().map(ToString::to_string).collect();
+    assert_eq!(addresses, ["8.8.8.8", "1.1.1.1"]);
+    let literal = policy.validate("https://8.8.8.8/").await.unwrap();
+    assert_eq!(literal.ips, &target.ips[..1]);
 }

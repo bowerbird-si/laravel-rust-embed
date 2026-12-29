@@ -376,12 +376,25 @@ impl SafeHttpClient {
 
 #[async_trait]
 impl HttpClient for SafeHttpClient {
-    async fn send(&self, mut request: HttpRequest) -> Result<HttpResponse, EmbedError> {
+    async fn send(&self, request: HttpRequest) -> Result<HttpResponse, EmbedError> {
+        let timeout = self.config.timeout;
+        if timeout.is_zero() {
+            return self.send_hops(request).await;
+        }
+        // Include DNS validation and all redirect hops in one request budget.
+        tokio::time::timeout(timeout, self.send_hops(request))
+            .await
+            .map_err(|_| EmbedError::Timeout { timeout })?
+    }
+}
+
+impl SafeHttpClient {
+    async fn send_hops(&self, mut request: HttpRequest) -> Result<HttpResponse, EmbedError> {
         let max_redirs = self.config.max_redirs.min(MAX_REDIRS_CAP);
         let deadline = if self.config.timeout.is_zero() {
             None
         } else {
-            Some(Instant::now() + self.config.timeout)
+            Instant::now().checked_add(self.config.timeout)
         };
         let explicit_referer = request.header("referer").is_some_and(|v| !v.trim().is_empty());
 
@@ -549,6 +562,9 @@ async fn read_bounded_body(
     deadline: Option<Instant>,
     total_timeout: Duration,
 ) -> Result<Vec<u8>, EmbedError> {
+    if resp.content_length().is_some_and(|len| len > max_bytes as u64) {
+        return Err(EmbedError::ResponseTooLarge { limit: max_bytes });
+    }
     let mut buf = Vec::new();
     let mut stream = resp.bytes_stream();
 
@@ -573,13 +589,8 @@ async fn read_bounded_body(
             code: 56,
         })?;
         let remaining = max_bytes.saturating_sub(buf.len());
-        if remaining == 0 {
-            // Stop reading once the cap is reached without buffering unbounded bytes.
-            break;
-        }
         if chunk.len() > remaining {
-            buf.extend_from_slice(&chunk[..remaining]);
-            break;
+            return Err(EmbedError::ResponseTooLarge { limit: max_bytes });
         }
         buf.extend_from_slice(&chunk);
     }
