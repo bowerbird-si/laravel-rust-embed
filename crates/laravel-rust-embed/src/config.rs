@@ -89,7 +89,7 @@ impl ConfigError {
 ///     config.section_mut::<EmbedConfig>().timeout = Duration::from_secs(15).into();
 /// });
 /// ```
-#[derive(Debug, Clone, Section)]
+#[derive(Clone, Section)]
 #[non_exhaustive]
 pub struct EmbedConfig {
     /// Total request timeout across all redirect hops (`EMBED_TIMEOUT`, seconds, default 10).
@@ -157,6 +157,14 @@ pub struct EmbedConfig {
 
     #[env("EMBED_ALLOWED_PORTS")]
     raw_allowed_ports: Option<String>,
+}
+
+impl std::fmt::Debug for EmbedConfig {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EmbedConfig")
+            .field("max_redirs", &self.max_redirs)
+            .finish_non_exhaustive()
+    }
 }
 
 impl EmbedConfig {

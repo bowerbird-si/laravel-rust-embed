@@ -340,3 +340,47 @@ async fn validated_addresses_preserve_resolver_order() {
     let literal = policy.validate("https://8.8.8.8/").await.unwrap();
     assert_eq!(literal.ips, &target.ips[..1]);
 }
+
+#[test]
+fn address_table() {
+    for row in include_str!("addresses.txt").lines() {
+        let (ip, public) = row.split_once(' ').unwrap();
+        assert_eq!(IpClassifier::is_public(ip), public == "true", "{ip}");
+    }
+}
+
+#[tokio::test]
+async fn request_length() {
+    let policy = UrlPolicy::default().with_resolver(|_| vec!["8.8.8.8".to_owned()]);
+    let mut url = "https://example.com/".to_owned();
+    url.push_str(&"a".repeat(8192 - url.len()));
+    assert!(policy.validate(&url).await.is_ok());
+    url.push('b');
+    assert!(policy.validate(&url).await.is_err());
+}
+
+#[tokio::test]
+async fn request_diagnostics() {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        drop(listener.accept().await);
+    });
+    let client = SafeHttpClient::new(
+        HttpClientConfig::new().with_url_policy(UrlPolicy::default().allow_private_networks()),
+    );
+    let err = client
+        .send(HttpRequest::get(format!("http://{addr}/?v=sample_marker#part")))
+        .await
+        .unwrap_err();
+    assert!(!format!("{err:?} {err}").contains("sample_marker"));
+}
+
+#[test]
+fn request_format() {
+    let mut settings = Settings::default();
+    settings.set("twitter:token", json!("sample_marker"));
+    let mut request = HttpRequest::get("https://example.com/?v=sample_marker");
+    request.set_header("Authorization", "sample_marker");
+    assert!(!format!("{settings:?} {request:?}").contains("sample_marker"));
+}

@@ -100,5 +100,8 @@ PHP camelCase properties map to Rust snake_case methods on `Extractor` and field
 - **Timestamp type:** `published_time` returns `Option<jiff::Timestamp>` instead of `DateTimeImmutable`.
 - **No global header mutation:** Provider credentials such as `twitter:token` are attached only to requests targeting that provider's API origin and are never stored in shared default headers.
 - **Public suffix list:** Host matching uses the `psl` crate rather than a bundled text file.
+- `http.default_headers_and_referer` — PHP sends the previous URL. Automatic Referer headers omit fragments, use only the origin across origins and are omitted on HTTPS to HTTP redirects. Explicit values are preserved.
+- `http.ip_classifier` — The classifier also checks the embedded IPv4 address in the IPv4-translated prefix ::ffff:0:0:0/96.
+- `http.url_policy` — The default request URL limit is 8,192 bytes.
 - **Document queries** (`document.html_parsing`). Rust uses html5ever. SVG CDATA retains literal entity references, and a table header closes an open caption. Direct text queries can differ from PHP on these inputs.
 - **Response size** (`http.ssrf_redirect_and_pinning`). PHP stops appending chunks after passing its threshold. The default client returns `EmbedError::ResponseTooLarge` above 5,000,000 bytes so callers never parse a partial preview.

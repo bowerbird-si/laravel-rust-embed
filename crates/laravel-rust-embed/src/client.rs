@@ -155,7 +155,7 @@ impl EmbedClient {
             crate::testing::ResolvedStub::Html(html) => Some(self.extract_html(url, &html).await),
             crate::testing::ResolvedStub::Error(err) => Some(Err(err)),
             crate::testing::ResolvedStub::NotFound => Some(Err(EmbedError::Network {
-                message: format!("no fake stub registered for {url}"),
+                message: "no fake stub registered for request".to_owned(),
                 code: 6,
             })),
         }

@@ -139,3 +139,10 @@ async fn testing_fake_stubs_html_and_errors_and_rejects_production() {
         })
         .await;
 }
+
+#[test]
+fn configuration_format() {
+    let mut cfg = laravel_rust_embed::EmbedConfig::default();
+    cfg.twitter_token = Some("sample_marker".to_owned());
+    assert!(!format!("{cfg:?}").contains("sample_marker"));
+}

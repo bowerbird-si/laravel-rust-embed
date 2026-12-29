@@ -173,6 +173,10 @@ fn embedded_ipv4(o: [u8; 16]) -> Option<[u8; 4]> {
     if o[..12] == [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff] {
         return Some([o[12], o[13], o[14], o[15]]);
     }
+    // IPv4-translated ::ffff:0:0:0/96
+    if o[..12] == [0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0, 0] {
+        return Some([o[12], o[13], o[14], o[15]]);
+    }
     // NAT64 well-known prefix 64:ff9b::/96
     if o[..12] == [0, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0] {
         return Some([o[12], o[13], o[14], o[15]]);

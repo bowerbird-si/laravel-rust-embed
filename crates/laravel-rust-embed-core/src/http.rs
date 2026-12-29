@@ -39,7 +39,7 @@ pub const DEFAULT_USER_AGENT: &str =
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:73.0) Gecko/20100101 Firefox/73.0";
 
 /// HTTP request representation passed to [`HttpClient`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[non_exhaustive]
 pub struct HttpRequest {
     /// HTTP method (typically `"GET"`).
@@ -48,6 +48,14 @@ pub struct HttpRequest {
     pub url: String,
     /// Request headers (case-preserving insertion map; lookup is ASCII case-insensitive).
     pub headers: Vec<(String, String)>,
+}
+
+impl std::fmt::Debug for HttpRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HttpRequest")
+            .field("method", &self.method)
+            .finish_non_exhaustive()
+    }
 }
 
 impl HttpRequest {
@@ -93,7 +101,7 @@ impl HttpRequest {
 }
 
 /// HTTP response returned by [`HttpClient`].
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[non_exhaustive]
 pub struct HttpResponse {
     /// HTTP status code (e.g. `200`, `404`).
@@ -104,6 +112,14 @@ pub struct HttpResponse {
     pub body: Vec<u8>,
     /// Final effective URL after redirects (also reflected in `Content-Location` when set).
     pub final_url: Option<String>,
+}
+
+impl std::fmt::Debug for HttpResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HttpResponse")
+            .field("status", &self.status)
+            .finish_non_exhaustive()
+    }
 }
 
 impl HttpResponse {
@@ -457,7 +473,7 @@ impl SafeHttpClient {
                         }
                     } else {
                         EmbedError::Network {
-                            message: err.to_string(),
+                            message: err.without_url().to_string(),
                             code: 7,
                         }
                     }
@@ -518,7 +534,8 @@ impl SafeHttpClient {
                         if target.url.scheme() == "https" && next_url.scheme() == "http" {
                             request.remove_header("referer");
                         } else {
-                            request.set_header("Referer", target.url.as_str());
+                            let referer = automatic_referer(&target.url, &next_url);
+                            request.set_header("Referer", referer.as_str());
                         }
                     }
 
@@ -585,7 +602,7 @@ async fn read_bounded_body(
         None => stream.next().await,
     } {
         let chunk = next_chunk.map_err(|err| EmbedError::Network {
-            message: err.to_string(),
+            message: err.without_url().to_string(),
             code: 56,
         })?;
         let remaining = max_bytes.saturating_sub(buf.len());
@@ -615,6 +632,31 @@ fn method_after_redirect(current: &str, status: u16) -> String {
     } else {
         upper
     }
+}
+
+fn automatic_referer(current: &Url, next: &Url) -> Url {
+    let mut referer = current.clone();
+    referer.set_fragment(None);
+    if !same_origin(current, next) {
+        referer.set_path("/");
+        referer.set_query(None);
+    }
+    referer
+}
+
+#[test]
+fn automatic_referer_scope() -> Result<(), url::ParseError> {
+    let current = Url::parse("https://example.com/page?q=one#part")?;
+    let other = Url::parse("https://example.com:8443/next")?;
+    assert_eq!(
+        automatic_referer(&current, &current).as_str(),
+        "https://example.com/page?q=one"
+    );
+    assert_eq!(
+        automatic_referer(&current, &other).as_str(),
+        "https://example.com/"
+    );
+    Ok(())
 }
 
 fn same_origin(a: &Url, b: &Url) -> bool {
@@ -650,7 +692,7 @@ impl std::fmt::Debug for Crawler {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Crawler")
             .field("url_policy", &self.url_policy)
-            .field("default_headers", &self.default_headers)
+            .field("header_count", &self.default_headers.len())
             .field("is_custom_client", &self.is_custom_client)
             .finish_non_exhaustive()
     }

@@ -51,10 +51,16 @@ where
 /// - `facebook:token`: Meta Graph API access token for Facebook oEmbed
 /// - `instagram:token`: Meta Graph API access token for Instagram oEmbed
 /// - `twitter:token`: Bearer token for Twitter API v2 (scoped strictly to Twitter API requests)
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 #[non_exhaustive]
 pub struct Settings {
     values: BTreeMap<String, Value>,
+}
+
+impl std::fmt::Debug for Settings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Settings").finish_non_exhaustive()
+    }
 }
 
 impl Settings {
@@ -684,6 +690,7 @@ impl Embed {
     /// Returns [`EmbedError`] if the URL is invalid, blocked by [`UrlPolicy`](crate::UrlPolicy),
     /// or fails to fetch.
     pub async fn get(&self, url: &str) -> Result<Extractor, EmbedError> {
+        self.crawler.url_policy().check_length(url)?;
         let normalized = self.normalize_url_str(url);
         let request = self.crawler.create_request("GET", &normalized);
         let response = self.crawler.send_request(request.clone()).await?;
@@ -708,10 +715,11 @@ impl Embed {
         let requests: Vec<HttpRequest> = urls
             .into_iter()
             .map(|u| {
+                self.crawler.url_policy().check_length(u.as_ref())?;
                 let normalized = self.normalize_url_str(u.as_ref());
-                self.crawler.create_request("GET", &normalized)
+                Ok(self.crawler.create_request("GET", &normalized))
             })
-            .collect();
+            .collect::<Result<_, EmbedError>>()?;
         let responses = self.crawler.send_requests(requests.clone()).await?;
         let mut results = Vec::with_capacity(responses.len());
         for (req, resp) in requests.into_iter().zip(responses) {

@@ -115,6 +115,7 @@ pub struct ValidatedTarget {
 /// PHP equivalent: `Embed\Http\UrlPolicy`.
 #[derive(Clone)]
 pub struct UrlPolicy {
+    max_url_length: usize,
     allow_private: bool,
     allowed_hosts: Vec<String>,
     allowed_ports: Option<Vec<u16>>,
@@ -134,6 +135,7 @@ impl std::fmt::Debug for UrlPolicy {
 impl Default for UrlPolicy {
     fn default() -> Self {
         Self {
+            max_url_length: 8192,
             allow_private: false,
             allowed_hosts: Vec::new(),
             allowed_ports: None,
@@ -143,6 +145,22 @@ impl Default for UrlPolicy {
 }
 
 impl UrlPolicy {
+    pub(crate) fn check_length(&self, raw_url: &str) -> Result<(), EmbedError> {
+        if raw_url.len() > self.max_url_length {
+            return Err(EmbedError::InvalidUrl {
+                message: format!("URL exceeds maximum length of {} bytes", self.max_url_length),
+            });
+        }
+        Ok(())
+    }
+
+    /// Sets the maximum request URL length in bytes. Zero restores the 8,192 byte default.
+    #[must_use]
+    pub fn with_max_url_length(mut self, bytes: usize) -> Self {
+        self.max_url_length = if bytes == 0 { 8192 } else { bytes };
+        self
+    }
+
     /// Allows non-public addresses (loopback, RFC 1918, link-local, etc.).
     ///
     /// PHP equivalent: `UrlPolicy::allowPrivateNetworks()`.
@@ -216,6 +234,7 @@ impl UrlPolicy {
     /// Returns [`EmbedError::Blocked`] when refused by policy, or [`EmbedError::Network`] on DNS
     /// resolution failure.
     pub async fn validate(&self, raw_url: &str) -> Result<ValidatedTarget, EmbedError> {
+        self.check_length(raw_url)?;
         // Check raw string for backslashes or control characters before URL parsing normalizes them.
         if raw_url.contains('\\') {
             return Err(EmbedError::blocked(BlockReason::Host));

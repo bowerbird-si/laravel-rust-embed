@@ -1,0 +1,12 @@
+64:ff9b::808:808 true
+64:ff9b::a00:1 false
+64:ff9b:1::1 false
+2002:808:808::1 true
+2002:7f00:1::1 false
+2001::1 false
+2001:1::1 true
+::ffff:0:808:808 true
+::ffff:0:a00:1 false
+::ffff:0:a9fe:1 false
+::ffff:808:808 true
+::ffff:7f00:1 false

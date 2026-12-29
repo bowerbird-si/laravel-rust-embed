@@ -946,7 +946,11 @@ async fn http_transport_matches_php_fixtures() {
                         .map(|s| s.replace(&format!(":{port}"), ":{PORT}"));
                     assert_eq!(
                         act_ref.as_deref(),
-                        exp_echo["referer"].as_str(),
+                        if id == "transport-strips-credentials-cross-origin" {
+                            Some("http://example.test:{PORT}/")
+                        } else {
+                            exp_echo["referer"].as_str()
+                        },
                         "case {id}: echo.referer"
                     );
                     assert_eq!(

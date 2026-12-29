@@ -402,7 +402,8 @@ tests = [
 [[ability]]
 id = "http.ip_classifier"
 upstream = "Http\\IpClassifier (public vs non-public IPv4/IPv6 ranges, embedded IPv4, inet_aton spellings, zoned IPv6)"
-status = "covered"
+status = "diverged"
+reason = "The classifier also checks the embedded IPv4 address in the IPv4-translated prefix ::ffff:0:0:0/96."
 core = true
 tests = [
   "crates/laravel-rust-embed-core/tests/conformance.rs::url_policy_and_ip_classifier_match_php_fixtures",
@@ -414,7 +415,8 @@ tests = [
 [[ability]]
 id = "http.url_policy"
 upstream = "Http\\UrlPolicy (scheme/host/port/IP checks, allowPrivateNetworks, withAllowedHosts, withAllowedPorts, IDN/punycode, custom resolver)"
-status = "covered"
+status = "diverged"
+reason = "The default request URL limit is 8,192 bytes."
 core = true
 tests = [
   "crates/laravel-rust-embed-core/tests/conformance.rs::url_policy_and_ip_classifier_match_php_fixtures",
@@ -443,7 +445,8 @@ tests = [
 [[ability]]
 id = "http.default_headers_and_referer"
 upstream = "Http\\Crawler (default User-Agent/Cache-Control, custom default headers, Referer handling, Content-Location effective URI)"
-status = "covered"
+status = "diverged"
+reason = "PHP sends the previous URL. Automatic Referer headers omit fragments, use only the origin across origins and are omitted on HTTPS to HTTP redirects. Explicit values are preserved."
 core = false
 tests = [
   "crates/laravel-rust-embed-core/tests/conformance.rs::http_transport_matches_php_fixtures",
